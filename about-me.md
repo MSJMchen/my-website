@@ -52,4 +52,4 @@ flowchart TD
 
 > "走在石子路上，去看星星。" —— Publius Vergilius Maro
 ## 本周新学的技能
-- Git 版本控制基础- git init / add / commit / log / diff
+- Git 版本控制基础- git init / add / commit / log / diff这是通过命令行添加的测试内容
