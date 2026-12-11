@@ -1,4 +1,525 @@
-<html><head><title>My Website</title></head>
-<body><h1>Hello World</h1></body></html>
-<html><head><title>My Website</title></head>
-<body><h1>Hello World</h1></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>范铠闻 | 个人主页</title>
+<style>
+  :root {
+    --blue: #3B82F6;
+    --blue-dark: #2563EB;
+    --blue-soft: #EFF6FF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --line: #E5E7EB;
+    --bg-soft: #F9FAFB;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: #fff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { text-decoration: none; color: inherit; }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- 顶部导航 ---------- */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    z-index: 100;
+  }
+
+  .navbar .container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+
+  .logo span { color: var(--blue); }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 15px;
+    color: var(--muted);
+    transition: color 0.2s;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-links a:hover {
+    color: var(--blue);
+    border-bottom-color: var(--blue);
+  }
+
+  /* ---------- 首屏 ---------- */
+  .hero {
+    padding: 148px 0 96px;
+    background: linear-gradient(180deg, var(--blue-soft) 0%, #fff 100%);
+  }
+
+  .hero-inner {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .avatar {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue) 0%, #60A5FA 100%);
+    color: #fff;
+    font-size: 48px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(59, 130, 246, 0.28);
+  }
+
+  .avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-text h1 {
+    font-size: 40px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .hero-text h1 span { color: var(--blue); }
+
+  .hero-subtitle {
+    font-size: 17px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tag {
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--blue-dark);
+    border: 1px solid #BFDBFE;
+  }
+
+  /* ---------- 通用区块 ---------- */
+  section {
+    padding: 80px 0;
+    scroll-margin-top: 64px;
+  }
+
+  .section-title {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+
+  .section-title::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin-top: 10px;
+    border-radius: 2px;
+    background: var(--blue);
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 16px;
+    margin-bottom: 40px;
+  }
+
+  /* ---------- 教育经历时间线 ---------- */
+  .education { background: var(--bg-soft); }
+
+  .timeline {
+    position: relative;
+    margin-top: 40px;
+    padding-left: 32px;
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 36px;
+  }
+
+  .timeline-item:last-child { padding-bottom: 0; }
+
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--blue);
+  }
+
+  .timeline-item:first-child::before { background: var(--blue); }
+
+  .timeline-date {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.5px;
+  }
+
+  .timeline-item h3 {
+    font-size: 18px;
+    margin: 4px 0 4px;
+  }
+
+  .timeline-item p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ---------- 技能 ---------- */
+  .skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .skill-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .skill-head span:first-child { font-weight: 600; }
+
+  .skill-head span:last-child {
+    color: var(--blue);
+    font-size: 13px;
+  }
+
+  .skill-bar {
+    height: 10px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .skill-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #60A5FA 0%, var(--blue) 100%);
+    transform-origin: left;
+    animation: grow 1.2s ease-out both;
+  }
+
+  @keyframes grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  .skill-note {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- 联系方式 ---------- */
+  .contact {
+    background: var(--bg-soft);
+    text-align: center;
+  }
+
+  .contact .section-title::after { margin-left: auto; margin-right: auto; }
+
+  .contact-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 36px;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 14px;
+    color: var(--text);
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+
+  .contact-item:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    transform: translateY(-2px);
+  }
+
+  .contact-item .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+
+  /* ---------- 页脚 ---------- */
+  .footer {
+    padding: 28px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+  }
+
+  .footer span { color: var(--blue); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 768px) {
+    .navbar { height: 60px; }
+
+    .nav-links { gap: 16px; }
+
+    .nav-links a { font-size: 14px; }
+
+    .hero { padding: 120px 0 64px; }
+
+    .hero-inner {
+      flex-direction: column;
+      text-align: center;
+      gap: 28px;
+    }
+
+    .hero-text h1 { font-size: 30px; }
+
+    .hero-subtitle { font-size: 15px; }
+
+    .hero-tags { justify-content: center; }
+
+    .avatar {
+      width: 104px;
+      height: 104px;
+      font-size: 38px;
+    }
+
+    section { padding: 60px 0; }
+
+    .section-title { font-size: 22px; }
+
+    .contact-list { flex-direction: column; align-items: center; }
+
+    .contact-item { width: 100%; max-width: 320px; justify-content: center; }
+  }
+
+  @media (max-width: 420px) {
+    .container { padding: 0 18px; }
+
+    .logo { font-size: 16px; }
+
+    .nav-links { gap: 12px; }
+
+    .nav-links a { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="navbar">
+    <div class="container">
+      <div class="logo">范<span>铠闻</span></div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#about">关于我</a></li>
+          <li><a href="#education">教育经历</a></li>
+          <li><a href="#skills">技能</a></li>
+          <li><a href="#contact">联系</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 首屏个人简介 -->
+  <section class="hero" id="about">
+    <div class="container hero-inner">
+      <div class="avatar">
+        <img src="./images/avatar.png" alt="范铠闻的头像" onerror="this.remove()">
+        <span>范</span>
+      </div>
+      <div class="hero-text">
+        <h1>你好，我是<span>范铠闻</span></h1>
+        <p class="hero-subtitle">计算机科学与技术专业 2026 级本科生，正在从命令行与 Git 起步，一步步走向 Web 开发。</p>
+        <div class="hero-tags">
+          <span class="tag">Web 开发</span>
+          <span class="tag">Python</span>
+          <span class="tag">Git</span>
+          <span class="tag">持续学习者</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 教育经历 -->
+  <section class="education" id="education">
+    <div class="container">
+      <h2 class="section-title">教育经历</h2>
+      <p class="section-desc">从高中到大学，一路保持对技术的好奇与热爱。</p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-date">2026 — 2030</div>
+          <h3>四川传媒学院</h3>
+          <p>计算机科学与技术 · 本科在读</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2023 — 2026</div>
+          <h3>高新一中陆港中学</h3>
+          <p>高中阶段 · 打下数理与英语基础</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 技能展示 -->
+  <section id="skills">
+    <div class="container">
+      <h2 class="section-title">技能展示</h2>
+      <p class="section-desc">以上为当前学习进度，持续更新中。</p>
+
+      <div class="skill-list">
+        <div class="skill">
+          <div class="skill-head">
+            <span>命令行操作</span>
+            <span>40%</span>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-fill" style="width: 40%;"></div>
+          </div>
+          <p class="skill-note">已学习 3 周，掌握常用目录与文件操作</p>
+        </div>
+
+        <div class="skill">
+          <div class="skill-head">
+            <span>Markdown</span>
+            <span>45%</span>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-fill" style="width: 45%; animation-delay: 0.1s;"></div>
+          </div>
+          <p class="skill-note">已学习 1 周，可独立撰写技术笔记</p>
+        </div>
+
+        <div class="skill">
+          <div class="skill-head">
+            <span>Python 基础</span>
+            <span>30%</span>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-fill" style="width: 30%; animation-delay: 0.2s;"></div>
+          </div>
+          <p class="skill-note">了解基本语法，正在练习小型脚本</p>
+        </div>
+
+        <div class="skill">
+          <div class="skill-head">
+            <span>Git 版本控制</span>
+            <span>20%</span>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-fill" style="width: 20%; animation-delay: 0.3s;"></div>
+          </div>
+          <p class="skill-note">即将系统学习，已了解 init / add / commit 流程</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 联系方式 -->
+  <section class="contact" id="contact">
+    <div class="container">
+      <h2 class="section-title">联系我</h2>
+      <p class="section-desc">欢迎交流学习心得，或者一起做点有意思的项目。</p>
+
+      <div class="contact-list">
+        <a class="contact-item" href="mailto:hello@example.com">
+          <span class="dot"></span>hello@example.com
+        </a>
+        <a class="contact-item" href="https://github.com/" target="_blank" rel="noopener">
+          <span class="dot"></span>GitHub
+        </a>
+        <a class="contact-item" href="#about">
+          <span class="dot"></span>回到顶部
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      © 2026 <span>范铠闻</span> · 走在石子路上，去看星星。
+    </div>
+  </footer>
+
+</body>
+</html>
