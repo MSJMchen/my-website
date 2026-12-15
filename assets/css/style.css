@@ -232,14 +232,14 @@ html.motion-deck { scroll-snap-type: none; }
 .prop--scribble-skills { left: 38vw; bottom: 9vh; width: 150px; transform: rotate(-6deg); opacity: .45; }
 
 .prop--starburst { color: var(--accent); }
-.prop--starburst-cover { top: 4vh; right: 3vw; width: 78px; }
+.prop--starburst-cover { top: 12vh; right: 4vw; width: 72px; }
 .prop--starburst-edu { top: 18vh; right: 5vw; width: clamp(80px, 9vw, 148px); transform: rotate(14deg); }
-.prop--starburst-contact { top: 12vh; right: 6vw; width: clamp(70px, 7vw, 120px); color: var(--yellow); }
+.prop--starburst-contact { top: 22vh; right: 4vw; width: clamp(70px, 7vw, 120px); color: var(--yellow); }
 
 .prop--spark { color: var(--accent); }
 .prop--spark-about { right: 30vw; bottom: 6vh; width: 40px; opacity: .7; }
 .prop--spark-projects { right: 4vw; top: 6vh; width: 56px; }
-.prop--spark-index { left: 46vw; top: 12vh; width: 34px; opacity: .6; }
+.prop--spark-index { left: 52vw; top: 20vh; width: 34px; opacity: .6; }
 
 .prop--halftone {
   width: 300px;
@@ -322,8 +322,8 @@ html.motion-deck { scroll-snap-type: none; }
   letter-spacing: .1em;
 }
 
-.cover-badge { left: -46px; bottom: 4vh; }
-.skills-badge { right: 3vw; top: 22vh; color: var(--ink); opacity: .7; }
+.cover-badge { left: -92px; bottom: 15vh; width: 104px; opacity: .62; }
+.skills-badge { right: 2vw; top: 33vh; color: var(--ink); opacity: .42; }
 
 /* 胶带 */
 .tape {
@@ -676,8 +676,8 @@ html.motion-deck { scroll-snap-type: none; }
 
 .pencil-note {
   position: absolute;
-  right: -10px;
-  bottom: -78px;
+  left: -4px;
+  bottom: -88px;
   font-family: var(--f-serif);
   font-size: 23px;
   font-style: italic;
@@ -757,7 +757,7 @@ html.motion-deck { scroll-snap-type: none; }
   background: var(--ink);
 }
 
-.marquee--about { bottom: 16px; transform: rotate(-1.6deg); }
+.marquee--about { bottom: 50px; transform: rotate(-1.6deg); }
 .marquee-track { display: flex; width: max-content; animation: marquee 26s linear infinite; }
 .marquee-group { display: flex; flex-shrink: 0; gap: 24px; align-items: center; padding-right: 24px; }
 .marquee-group span { font-size: clamp(20px, 2.1vw, 34px); font-weight: 720; letter-spacing: -.035em; line-height: 1; white-space: nowrap; }
@@ -871,7 +871,7 @@ html.motion-deck { scroll-snap-type: none; }
 
 .board-note { position: absolute; right: 11px; bottom: 8px; font-size: 10px; opacity: .5; text-align: right; }
 
-.slide--skills .marquee { bottom: 15px; transform: rotate(-.6deg); }
+.slide--skills .marquee { bottom: 48px; transform: rotate(-.6deg); }
 
 /* ============ 05 项目 ============ */
 .projects-heading { display: flex; gap: 28px; align-items: flex-end; justify-content: space-between; }
@@ -1291,9 +1291,9 @@ html.motion-deck { scroll-snap-type: none; }
   .prop--spark,
   .prop--steam,
   .prop--clip { display: none; }
-  .prop--starburst-cover { width: 54px; top: 3vh; right: 4vw; }
-  .prop--starburst-edu { width: 62px; top: 13vh; right: 2vw; }
-  .prop--starburst-contact { width: 56px; top: 10vh; right: 5vw; }
+  .prop--starburst-cover { width: 44px; top: 9vh; right: 4vw; }
+  .prop--starburst-edu { width: 62px; top: 15vh; right: 2vw; }
+  .prop--starburst-contact { width: 50px; top: 18vh; right: 5vw; }
   .prop-stamp--admit { width: 80px; top: 12vh; right: 3vw; opacity: .7; }
   .prop-badge { display: none; }
   .tape--projects { display: none; }
@@ -1324,7 +1324,7 @@ html.motion-deck { scroll-snap-type: none; }
   .about-main .section-title { font-size: clamp(36px, 9.6vw, 48px); }
   .about-copy { grid-template-columns: 1fr; gap: 12px; margin-top: 20px; font-size: 14px; line-height: 1.68; }
   .field-note { display: none; }
-  .marquee--about { bottom: 14px; }
+  .marquee--about { bottom: 44px; }
 
   .ticket-stack { gap: 17px; margin-top: 24px; }
   .ticket { grid-template-columns: minmax(0, 1fr) 46px; min-height: 0; box-shadow: 5px 5px 0 var(--ink); }
@@ -1345,7 +1345,7 @@ html.motion-deck { scroll-snap-type: none; }
   .skill-sticker { position: relative; top: auto; left: auto; width: 100%; padding: 12px 7px; box-shadow: 4px 4px 0 var(--ink); font-size: clamp(13px, 4vw, 17px); white-space: normal; text-align: center; touch-action: auto; transform: rotate(var(--r)); }
   .skill-sticker:hover { box-shadow: 4px 4px 0 var(--ink); }
   .board-note { display: none; }
-  .slide--skills .marquee { bottom: 13px; padding: 8px 0 9px; }
+  .slide--skills .marquee { bottom: 42px; padding: 8px 0 9px; }
   .marquee-group { gap: 16px; padding-right: 16px; }
   .marquee-group span { font-size: 21px; }
 
