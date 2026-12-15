@@ -1,1456 +1,386 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>范铠闻 — 个人主页 / Portfolio</title>
-<style>
-  /* ========== 设计变量（Wildish & Co. 视觉体系 + 扩展色板） ========== */
-  :root {
-    --black: #000;
-    --white: #fff;
-    --yellow: #FADE2B;
-    --blue: #2F4BFF;
-    --coral: #FF6B35;
-    --mint: #9FE8D2;
-    --pink: #FF4D8D;
-    --grey: rgba(233, 233, 233, .7);
-    --line: rgba(0, 0, 0, .14);
-    --muted: rgba(0, 0, 0, .55);
-
-    --sans: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Consolas, "Liberation Mono", monospace;
-
-    --pad: clamp(20px, 5vw, 60px);
-    --header-h: 65px;
-    --radius: clamp(.4rem, calc(.25rem + .35vw), .5rem);
-
-    --h2: clamp(1.9rem, 4.3vw, 3.7rem);
-    --large: clamp(3.2rem, 8.5vw, 6.5rem);
-    --hero-word: clamp(2.1rem, 4.6vw, 4rem);
-    --body: clamp(1rem, .92rem + .3vw, 1.22rem);
-    --small: clamp(.72rem, .68rem + .2vw, .86rem);
-
-    --bounce: cubic-bezier(.175, .885, .32, 1.275);
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    font-family: var(--sans);
-    font-size: var(--body);
-    line-height: 1.5;
-    color: var(--black);
-    background: var(--white);
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-
-  ::selection { background: var(--yellow); color: var(--black); }
-
-  a { color: inherit; text-decoration: none; }
-  img { display: block; max-width: 100%; }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  h1, h2, h3 { font-weight: 500; letter-spacing: -.02em; line-height: 1.08; }
-
-  /* 纸张颗粒质感 */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 70;
-    pointer-events: none;
-    opacity: .05;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
-  }
-
-  .mono {
-    font-family: var(--mono);
-    font-size: var(--small);
-    letter-spacing: .1em;
-    text-transform: uppercase;
-  }
-
-  /* ========== 固定导航（差值混合，黑白自动反转） ========== */
-  .site-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: var(--header-h);
-    z-index: 400;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 0 clamp(16px, 2.4vw, 30px);
-    color: var(--white);
-    mix-blend-mode: difference;
-    pointer-events: none;
-  }
-
-  .site-header a,
-  .site-header button { pointer-events: auto; }
-
-  .logo {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    line-height: 1;
-  }
-
-  .logo-name {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: .06em;
-  }
-
-  .logo-name sup {
-    font-size: 9px;
-    font-weight: 400;
-    vertical-align: super;
-    margin-left: 2px;
-  }
-
-  .logo-sub {
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: .22em;
-    opacity: .65;
-  }
-
-  .nav {
-    display: flex;
-    align-items: center;
-    gap: clamp(16px, 2.2vw, 30px);
-  }
-
-  .nav a {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    position: relative;
-    padding: 4px 0;
-  }
-
-  .nav a::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .35s ease;
-  }
-
-  .nav a:hover::after { transform: scaleX(1); }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    padding: 6px 11px;
-    opacity: .85;
-    white-space: nowrap;
-  }
-
-  .status-pill i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-    animation: blink 1.8s ease-in-out infinite;
-  }
-
-  @keyframes blink { 50% { opacity: .2; } }
-
-  .menu-btn {
-    display: none;
-    width: 44px;
-    height: 44px;
-    position: relative;
-  }
-
-  .menu-btn span {
-    position: absolute;
-    left: 11px;
-    right: 11px;
-    height: 2px;
-    background: currentColor;
-    transition: transform .35s ease, top .35s ease, opacity .25s ease;
-  }
-
-  .menu-btn span:nth-child(1) { top: 15px; }
-  .menu-btn span:nth-child(2) { top: 21px; }
-  .menu-btn span:nth-child(3) { top: 27px; }
-
-  .menu-btn.open span:nth-child(1) { top: 21px; transform: rotate(45deg); }
-  .menu-btn.open span:nth-child(2) { opacity: 0; }
-  .menu-btn.open span:nth-child(3) { top: 21px; transform: rotate(-45deg); }
-
-  /* 移动端菜单 */
-  .mobile-menu {
-    position: fixed;
-    inset: 0;
-    z-index: 300;
-    background: var(--black);
-    color: var(--white);
-    padding: calc(var(--header-h) + 28px) var(--pad) 32px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transform: translateY(-100%);
-    transition: transform .55s cubic-bezier(.77, 0, .18, 1);
-    visibility: hidden;
-    overflow-y: auto;
-  }
-
-  .mobile-menu.open { transform: translateY(0); visibility: visible; }
-
-  .mobile-links { list-style: none; display: flex; flex-direction: column; }
-
-  .mobile-links a {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: .55em 0;
-    font-size: clamp(2.1rem, 9vw, 3.2rem);
-    font-weight: 500;
-    letter-spacing: -.02em;
-    border-bottom: 1px solid rgba(255, 255, 255, .18);
-    transition: color .25s ease, padding-left .3s ease;
-  }
-
-  .mobile-links a:hover,
-  .mobile-links a:focus-visible { color: var(--yellow); padding-left: 8px; }
-
-  .mobile-links .idx {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .1em;
-    color: rgba(255, 255, 255, .45);
-  }
-
-  .mobile-meta {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .5);
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-top: 32px;
-  }
-
-  /* ========== 首屏：居中物理舞台 ========== */
-  .hero {
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: calc(var(--header-h) + clamp(10px, 2vw, 24px)) var(--pad) clamp(22px, 3vw, 36px);
-  }
-
-  .hero-stage {
-    position: relative;
-    width: 100%;
-    max-width: 1400px;
-    min-height: min(740px, calc(100svh - var(--header-h) - 90px));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .hero-center {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: 900px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: clamp(16px, 2.2vw, 24px);
-    padding: 10px;
-  }
-
-  .hero-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(8px, 1.2vw, 14px);
-    font-size: var(--hero-word);
-    line-height: 1;
-    letter-spacing: -.02em;
-  }
-
-  .word {
-    display: inline-block;
-    padding: .14em .38em .2em;
-    border-radius: var(--radius);
-    transform: rotate(var(--rot, 0deg));
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
-    animation: popIn .7s var(--bounce) backwards;
-  }
-
-  .word:active { cursor: grabbing; }
-
-  .word:nth-child(1) { animation-delay: .15s; }
-  .word:nth-child(2) { animation-delay: .23s; }
-  .word:nth-child(3) { animation-delay: .31s; }
-
-  .word.black { background: var(--black); color: var(--white); }
-  .word.yellow { background: var(--yellow); color: var(--black); }
-
-  /* 黑底简介卡 */
-  .copy-card {
-    position: relative;
-    max-width: 430px;
-    padding: 18px 30px 18px 22px;
-    background: var(--black);
-    color: var(--white);
-    border-radius: var(--radius);
-    transform: rotate(-1.2deg);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, .18);
-    text-align: left;
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
-    animation: riseIn .8s ease .45s backwards;
-  }
-
-  .copy-card:active { cursor: grabbing; }
-
-  .copy-card p {
-    font-size: .95rem;
-    line-height: 1.65;
-    color: rgba(255, 255, 255, .88);
-  }
-
-  .copy-card p.copy-meta {
-    margin-top: 10px;
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .5);
-  }
-
-  .copy-star {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    font-size: 15px;
-    line-height: 1;
-    color: var(--yellow);
-    pointer-events: none;
-  }
-
-  .hero-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    animation: riseIn .8s ease .55s backwards;
-  }
-
-  .glass-pill {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    padding: .6em 1.15em;
-    border-radius: 999px;
-    background: var(--grey);
-    border: .5px solid var(--white);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: var(--black);
-    transition: background .25s ease, color .25s ease, transform .25s var(--bounce), border-color .25s ease;
-  }
-
-  .glass-pill:hover {
-    background: var(--black);
-    color: var(--white);
-    border-color: var(--black);
-    transform: translateY(-2px);
-  }
-
-  .stage-hint {
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: rgba(0, 0, 0, .4);
-    animation: riseIn .8s ease .7s backwards;
-  }
-
-  /* 散落的彩色方块（可拖动） */
-  .tiles { position: absolute; inset: 0; pointer-events: none; }
-
-  .tile {
-    position: absolute;
-    width: clamp(112px, 13vw, 196px);
-    aspect-ratio: 1;
-    padding: 13px;
-    border-radius: var(--radius);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, .16);
-    transform: rotate(var(--rot, 0deg));
-    pointer-events: auto;
-    cursor: grab;
-    user-select: none;
-    touch-action: none;
-    animation: tileIn .8s var(--bounce) backwards;
-  }
-
-  .tile:active { cursor: grabbing; }
-
-  .tiles .tile:nth-child(1) { animation-delay: .1s; }
-  .tiles .tile:nth-child(2) { animation-delay: .18s; }
-  .tiles .tile:nth-child(3) { animation-delay: .26s; }
-  .tiles .tile:nth-child(4) { animation-delay: .34s; }
-  .tiles .tile:nth-child(5) { animation-delay: .42s; }
-  .tiles .tile:nth-child(6) { animation-delay: .5s; }
-
-  .tile-a {
-    top: 2%;
-    left: 1%;
-    background: var(--yellow);
-    color: var(--black);
-  }
-
-  .tile-b {
-    top: 6%;
-    right: 2%;
-    background: var(--blue);
-    color: var(--white);
-  }
-
-  .tile-c {
-    bottom: 6%;
-    left: 3%;
-    background: var(--coral);
-    color: var(--black);
-  }
-
-  .tile-d {
-    bottom: 2%;
-    right: 1%;
-    background: var(--mint);
-    color: var(--black);
-  }
-
-  .tile-e {
-    top: 47%;
-    left: 12%;
-    width: clamp(94px, 9vw, 148px);
-    background: var(--pink);
-    color: var(--black);
-  }
-
-  .tile-f {
-    top: 51%;
-    right: 11%;
-    width: clamp(94px, 9vw, 148px);
-    background: var(--black);
-    color: var(--white);
-  }
-
-  .tile-avatar {
-    position: relative;
-    width: 62%;
-    aspect-ratio: 1;
-    margin: 0 auto;
-    border-radius: 50%;
-    background: var(--black);
-    color: var(--yellow);
-    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-  }
-
-  .tile-avatar img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .tile-tag {
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    text-align: center;
-    opacity: .75;
-  }
-
-  .tile-big {
-    font-size: clamp(1.7rem, 2.8vw, 2.5rem);
-    font-weight: 700;
-    letter-spacing: -.04em;
-    line-height: .95;
-  }
-
-  .tile-symbol {
-    font-size: clamp(2.2rem, 3.6vw, 3.2rem);
-    line-height: 1;
-    text-align: right;
-  }
-
-  .tile-label {
-    font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    opacity: .8;
-  }
-
-  .tile-dots {
-    flex: 1;
-    margin: 8px 0;
-    border-radius: 4px;
-    background-image: radial-gradient(rgba(0, 0, 0, .55) 1px, transparent 1px);
-    background-size: 11px 11px;
-  }
-
-  /* 拖动中的层级与投影 */
-  .dragging {
-    position: relative;
-    z-index: 20;
-    box-shadow: 0 28px 55px rgba(0, 0, 0, .28);
-  }
-
-  @keyframes popIn {
-    from { opacity: 0; scale: .72; }
-    to { opacity: 1; scale: 1; }
-  }
-
-  @keyframes tileIn {
-    from { opacity: 0; scale: .65; }
-    to { opacity: 1; scale: 1; }
-  }
-
-  @keyframes riseIn {
-    from { opacity: 0; translate: 0 24px; }
-    to { opacity: 1; translate: 0 0; }
-  }
-
-  /* ========== 黑色跑马灯（鼠标处黄色显影） ========== */
-  .ticker {
-    position: relative;
-    background: var(--black);
-    color: var(--white);
-    overflow: hidden;
-    padding: 10px 0;
-    --mx: -30%;
-    --my: 50%;
-  }
-
-  .ticker-track {
-    display: flex;
-    align-items: center;
-    width: max-content;
-    animation: ticker 28s linear infinite;
-    will-change: transform;
-  }
-
-  .ticker-track p {
-    font-size: var(--large);
-    line-height: 1.14;
-    font-weight: 500;
-    text-transform: uppercase;
-    white-space: nowrap;
-    margin-right: .5em;
-    flex-shrink: 0;
-  }
-
-  .ticker-group {
-    display: flex;
-    flex-shrink: 0;
-  }
-
-  .ticker-track p .star { color: var(--yellow); }
-
-  .ticker-group p:nth-child(2n) .star { color: var(--coral); }
-  .ticker-group p:nth-child(3n) .star { color: var(--mint); }
-
-  .ticker-yellow {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    color: var(--yellow);
-    pointer-events: none;
-    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 16%, transparent 23%);
-    mask-image: radial-gradient(circle at var(--mx) var(--my), #000 16%, transparent 23%);
-  }
-
-  /* 黄色层里的星号统一压黑，避免显影区糊成一片 */
-  .ticker-yellow .ticker-group p .star { color: var(--black); }
-
-  @keyframes ticker { to { transform: translateX(-50%); } }
-
-  /* ========== 通用区块 ========== */
-  .section { padding: clamp(70px, 10vw, 130px) var(--pad); }
-
-  #education, #skills { padding-top: 0; }
-
-  .section-inner { max-width: 1400px; margin: 0 auto; }
-
-  .section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: clamp(36px, 5vw, 64px);
-  }
-
-  .section-head .eyebrow { margin-bottom: 0; }
-
-  .section-head .hint {
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: rgba(0, 0, 0, .38);
-    white-space: nowrap;
-  }
-
-  .display {
-    font-size: var(--h2);
-    line-height: 1.14;
-    letter-spacing: -.025em;
-    max-width: 15em;
-  }
-
-  .marker {
-    background: var(--yellow);
-    padding: .02em .12em;
-    border-radius: 4px;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  .marker-blue {
-    background: var(--mint);
-    padding: .02em .12em;
-    border-radius: 4px;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: clamp(20px, 3vw, 30px);
-  }
-
-  .eyebrow .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  #about .eyebrow .dot { background: var(--yellow); }
-  #education .eyebrow .dot { background: var(--blue); }
-  #skills .eyebrow .dot { background: var(--coral); }
-  .contact .eyebrow .dot { background: var(--mint); }
-
-  /* ========== 关于 ========== */
-  .about-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(24px, 5vw, 70px);
-    margin-top: clamp(32px, 4.5vw, 56px);
-  }
-
-  .about-grid p {
-    color: rgba(0, 0, 0, .66);
-    line-height: 1.75;
-    font-size: clamp(1rem, 1.02vw, 1.1rem);
-  }
-
-  .about-grid p + p { margin-top: 1.4em; }
-
-  .stats {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    margin-top: clamp(24px, 3vw, 36px);
-    padding-top: clamp(24px, 3vw, 36px);
-    border-top: 1px solid var(--line);
-  }
-
-  .stat .num {
-    font-size: clamp(2.2rem, 3.8vw, 3.3rem);
-    font-weight: 500;
-    letter-spacing: -.03em;
-    line-height: 1;
-  }
-
-  .stat .num em {
-    font-style: normal;
-    font-size: .42em;
-    margin-left: 4px;
-    letter-spacing: 0;
-  }
-
-  .stat:nth-child(1) .num em { color: var(--coral); }
-  .stat:nth-child(2) .num em { color: var(--blue); }
-  .stat:nth-child(3) .num em { color: var(--pink); }
-
-  .stat .label {
-    display: block;
-    margin-top: 10px;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: rgba(0, 0, 0, .45);
-  }
-
-  /* ========== 教育经历 ========== */
-  .edu-list { border-bottom: 1px solid var(--line); }
-
-  .edu-row {
-    display: grid;
-    grid-template-columns: 48px 168px minmax(0, 1fr) 32px;
-    align-items: baseline;
-    gap: clamp(14px, 2vw, 28px);
-    padding: clamp(22px, 3vw, 34px) 10px;
-    border-top: 1px solid var(--line);
-    transition: background .35s ease, padding-left .35s ease, color .35s ease;
-  }
-
-  .edu-row:hover { background: var(--blue); color: var(--white); padding-left: 26px; }
-
-  .edu-row .idx {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: .1em;
-    color: var(--blue);
-    transition: color .35s ease;
-  }
-
-  .edu-row .years {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: .06em;
-    color: rgba(0, 0, 0, .7);
-    white-space: nowrap;
-    transition: color .35s ease;
-  }
-
-  .edu-main h3 {
-    font-size: clamp(1.5rem, 2.7vw, 2.4rem);
-    margin-bottom: 6px;
-    transition: color .35s ease;
-  }
-
-  .edu-main p {
-    font-size: .95rem;
-    color: rgba(0, 0, 0, .58);
-    transition: color .35s ease;
-  }
-
-  .edu-arrow {
-    font-size: 24px;
-    line-height: 1;
-    justify-self: end;
-    transition: transform .35s var(--bounce);
-  }
-
-  .edu-row:hover .idx,
-  .edu-row:hover .years { color: rgba(255, 255, 255, .72); }
-
-  .edu-row:hover .edu-main p { color: rgba(255, 255, 255, .78); }
-
-  .edu-row:hover .edu-arrow { transform: translate(5px, -5px); }
-
-  /* ========== 技能 ========== */
-  .skills-list { border-bottom: 1px solid var(--line); }
-
-  .skill-row {
-    padding: clamp(20px, 2.6vw, 28px) 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .skill-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 20px;
-  }
-
-  .skill-name {
-    font-size: clamp(1.3rem, 2.2vw, 1.9rem);
-    font-weight: 500;
-    letter-spacing: -.01em;
-  }
-
-  .skill-pct {
-    font-family: var(--mono);
-    font-size: 12px;
-    letter-spacing: .08em;
-    color: rgba(0, 0, 0, .55);
-  }
-
-  .skill-bar {
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, .1);
-    overflow: hidden;
-    margin: 16px 0 12px;
-  }
-
-  .skill-bar span {
-    display: block;
-    height: 100%;
-    width: var(--w);
-    border-radius: 999px;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 1.1s cubic-bezier(.2, .8, .2, 1);
-  }
-
-  .skill-row:nth-child(1) .skill-bar span { background: var(--yellow); }
-  .skill-row:nth-child(2) .skill-bar span { background: var(--blue); }
-  .skill-row:nth-child(3) .skill-bar span { background: var(--coral); }
-  .skill-row:nth-child(4) .skill-bar span { background: var(--mint); }
-
-  .skill-row:nth-child(1) .skill-pct { color: #B79A00; }
-  .skill-row:nth-child(2) .skill-pct { color: var(--blue); }
-  .skill-row:nth-child(3) .skill-pct { color: var(--coral); }
-  .skill-row:nth-child(4) .skill-pct { color: #1E9C7A; }
-
-  .is-visible .skill-bar span { transform: scaleX(1); }
-
-  .skill-note {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    letter-spacing: .04em;
-    color: rgba(0, 0, 0, .45);
-  }
-
-  /* ========== 联系（黑色区） ========== */
-  .contact {
-    position: relative;
-    background: var(--black);
-    color: var(--white);
-    padding: clamp(76px, 10vw, 140px) var(--pad) 0;
-  }
-
-  .contact::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 6px;
-    background: linear-gradient(90deg,
-      var(--yellow) 0 25%,
-      var(--blue) 25% 50%,
-      var(--coral) 50% 75%,
-      var(--mint) 75% 100%);
-  }
-
-  .contact .eyebrow { color: rgba(255, 255, 255, .55); }
-
-  .contact-title {
-    font-size: var(--h2);
-    line-height: 1.12;
-    letter-spacing: -.02em;
-    margin: clamp(24px, 3vw, 34px) 0 clamp(30px, 5vw, 52px);
-    max-width: 14em;
-  }
-
-  .mail {
-    display: inline-flex;
-    align-items: center;
-    gap: .16em;
-    font-size: clamp(1.35rem, 3.8vw, 3.2rem);
-    font-weight: 500;
-    letter-spacing: -.02em;
-    line-height: 1.15;
-    padding-bottom: .06em;
-    border-bottom: 3px solid var(--yellow);
-    transition: color .3s ease, border-color .3s ease;
-    overflow-wrap: anywhere;
-  }
-
-  .mail:hover { color: var(--yellow); }
-
-  .mail .mail-arrow { font-size: .62em; transform: translateY(-.12em); }
-
-  .contact-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(24px, 4vw, 48px);
-    margin-top: clamp(46px, 7vw, 84px);
-    padding: clamp(26px, 3vw, 34px) 0 clamp(40px, 6vw, 64px);
-    border-top: 1px solid rgba(255, 255, 255, .22);
-  }
-
-  .contact-item .label {
-    display: block;
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .42);
-    margin-bottom: 10px;
-  }
-
-  .contact-item a,
-  .contact-item p {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: clamp(.98rem, 1.1vw, 1.1rem);
-    color: rgba(255, 255, 255, .9);
-  }
-
-  .contact-item a {
-    border-bottom: 1px solid rgba(255, 255, 255, .25);
-    padding-bottom: 2px;
-    transition: color .25s ease, border-color .25s ease;
-  }
-
-  .contact-item a:hover { color: var(--yellow); border-color: var(--yellow); }
-  .contact-item:nth-child(2) a:hover { color: var(--mint); border-color: var(--mint); }
-
-  .footer {
-    border-top: 1px solid rgba(255, 255, 255, .22);
-    padding: 26px 0;
-  }
-
-  .footer-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    font-family: var(--mono);
-    font-size: 9.5px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .45);
-  }
-
-  .footer-inner a { transition: color .25s ease; }
-  .footer-inner a:hover { color: var(--yellow); }
-
-  /* ========== 进场动效（滚动触发） ========== */
-  [data-reveal] {
-    opacity: 0;
-    transform: translateY(26px);
-    transition: opacity .8s ease, transform .8s var(--bounce);
-  }
-
-  [data-reveal].is-visible { opacity: 1; transform: none; }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .ticker-track { animation: none; }
-    .word, .tile, .copy-card, .hero-links, .stage-hint { animation: none; }
-    [data-reveal] { opacity: 1; transform: none; transition: none; }
-    .skill-bar span { transform: scaleX(1); transition: none; }
-    .status-pill i { animation: none; }
-  }
-
-  /* ========== 响应式 ========== */
-  section { scroll-margin-top: var(--header-h); }
-
-  @media (max-width: 1180px) {
-    .tile-e, .tile-f { display: none; }
-  }
-
-  @media (max-width: 900px) {
-    .hero {
-      min-height: auto;
-      padding-top: calc(var(--header-h) + 42px);
-      padding-bottom: 52px;
-    }
-    .hero-stage { min-height: 0; }
-    .tiles { display: none; }
-    .hero-title { font-size: clamp(2rem, 8.6vw, 3rem); gap: 8px; }
-    .copy-card { max-width: 100%; transform: rotate(-.8deg); }
-    .stage-hint { display: none; }
-    .about-grid { grid-template-columns: 1fr; gap: 20px; }
-    .contact-grid { grid-template-columns: 1fr 1fr; }
-  }
-
-  @media (max-width: 768px) {
-    .nav, .status-pill { display: none; }
-    .menu-btn { display: block; }
-    .stats { grid-template-columns: 1fr 1fr; gap: 22px; }
-    .edu-row { grid-template-columns: minmax(0, 1fr) 28px; gap: 8px 16px; }
-    .edu-row .idx { display: none; }
-    .edu-row .years { grid-column: 1 / -1; font-size: 11px; }
-    .edu-main { grid-column: 1; }
-    .edu-row .edu-arrow { grid-column: 2; grid-row: 2 / span 2; }
-    .edu-row:hover { padding-left: 14px; }
-    .section-head .hint { display: none; }
-    .contact-grid { grid-template-columns: 1fr; gap: 24px; }
-  }
-
-  @media (max-width: 520px) {
-    .logo-sub { display: none; }
-    .hero-title { font-size: clamp(1.9rem, 9vw, 2.5rem); }
-    .copy-card { padding: 16px 18px; }
-    .glass-pill { font-size: 10px; padding: .55em 1em; }
-    .stats { grid-template-columns: 1fr; gap: 20px; }
-    .stat { display: flex; align-items: baseline; gap: 12px; }
-    .stat .label { margin-top: 0; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="范铠闻的个人简历：计算机科学与技术专业本科生，正在学习 Web 前端、Python、Git 与命令行。">
+  <meta name="theme-color" content="#f4efe8">
+  <title>范铠闻 — HUMAN.RESUME</title>
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cutive-mono-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/ScrollTrigger.min.js"></script>
+  <script defer src="vendor/lenis.min.js"></script>
+  <script defer src="assets/js/main.js"></script>
 </head>
-<body id="top">
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="page-bg" aria-hidden="true"></div>
 
-  <!-- 移动端菜单 -->
-  <div class="mobile-menu" id="mobile-menu">
-    <ul class="mobile-links">
-      <li><a href="#about"><span>关于我</span><span class="idx">01</span></a></li>
-      <li><a href="#education"><span>教育经历</span><span class="idx">02</span></a></li>
-      <li><a href="#skills"><span>技能</span><span class="idx">03</span></a></li>
-      <li><a href="#contact"><span>联系</span><span class="idx">04</span></a></li>
-    </ul>
-    <div class="mobile-meta">
-      <span>范铠闻 — 2026</span>
-      <span>四川 · 成都</span>
-    </div>
-  </div>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="icon-star" viewBox="0 0 100 100">
+        <path d="M50 3 58 35 82 15 67 42 98 43 69 54 92 77 61 63 59 97 48 66 26 91 37 59 4 65 32 48 5 29 39 39Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="icon-spark" viewBox="0 0 100 100">
+        <path d="M50 0c2 32 16 47 50 50-34 3-48 18-50 50C47 68 33 53 0 50 34 47 48 32 50 0Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="icon-arrow" viewBox="0 0 160 100">
+        <path d="M8 78c34-52 79-63 126-31M116 24l23 25-31 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-diagonal" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-down" viewBox="0 0 24 24">
+        <path d="M12 3v17m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
 
-  <!-- 固定导航 -->
-  <header class="site-header">
-    <a class="logo" href="#top" aria-label="范铠闻 首页">
-      <span class="logo-name">范铠闻<sup>®</sup></span>
-      <span class="logo-sub">FAN KAIWEN — PORTFOLIO</span>
+  <header class="hud" aria-label="页面工具栏">
+    <a class="brand" href="#cover" data-nav aria-label="返回封面">
+      <strong>范铠闻</strong><span>/ HUMAN.RESUME</span>
     </a>
-
-    <nav class="nav" aria-label="主导航">
-      <a href="#about">关于我</a>
-      <a href="#education">教育</a>
-      <a href="#skills">技能</a>
-      <a href="#contact">联系</a>
-    </nav>
-
-    <span class="status-pill"><i></i>Open to learn</span>
-
-    <button class="menu-btn" id="menu-btn" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="hud-meta mono">
+      <span class="file-no">FILE 001</span>
+      <span id="page-count" aria-live="polite">01 / 08</span>
+      <a class="index-open" id="index-open" href="#index">INDEX <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
 
-  <!-- 首屏：居中的可拖动舞台 -->
-  <section class="hero" id="about-hero">
-    <div class="hero-stage">
+  <nav class="progress-nav" aria-label="分屏导航">
+    <a href="#cover" data-nav aria-label="01 封面" aria-current="page"><span>01</span></a>
+    <a href="#about" data-nav aria-label="02 关于我"><span>02</span></a>
+    <a href="#education" data-nav aria-label="03 教育经历"><span>03</span></a>
+    <a href="#skills" data-nav aria-label="04 技能"><span>04</span></a>
+    <a href="#projects" data-nav aria-label="05 项目"><span>05</span></a>
+    <a href="#now" data-nav aria-label="06 正在做的事"><span>06</span></a>
+    <a href="#contact" data-nav aria-label="07 联系"><span>07</span></a>
+    <a href="#index" data-nav aria-label="08 索引"><span>08</span></a>
+  </nav>
 
-      <div class="tiles" aria-hidden="true">
-        <div class="tile tile-a" data-drag style="--rot: -4deg;">
-          <div class="tile-avatar">
-            <img src="./images/avatar.png" alt="范铠闻的头像" onerror="this.remove()">
-            <span>范</span>
-          </div>
-          <span class="tile-tag">Fig.01 — Portrait</span>
-        </div>
-
-        <div class="tile tile-b" data-drag style="--rot: 3deg;">
-          <span class="tile-big">CS</span>
-          <span class="tile-label">Computer Science<br>2026 — 2030</span>
-        </div>
-
-        <div class="tile tile-c" data-drag style="--rot: 2.4deg;">
-          <span class="tile-symbol">✳</span>
-          <span class="tile-label">Web<br>Development</span>
-        </div>
-
-        <div class="tile tile-d" data-drag style="--rot: -2.6deg;">
-          <span class="tile-big">WEB</span>
-          <div class="tile-dots"></div>
-          <span class="tile-label">HTML / CSS / JS</span>
-        </div>
-
-        <div class="tile tile-e" data-drag style="--rot: -6deg;">
-          <span class="tile-big">PY</span>
-          <span class="tile-label">Python</span>
-        </div>
-
-        <div class="tile tile-f" data-drag style="--rot: 5deg;">
-          <span class="tile-big" style="color: var(--yellow);">GIT</span>
-          <span class="tile-label">Version Control</span>
-        </div>
-      </div>
-
-      <div class="hero-center">
-        <h1 class="hero-title">
-          <span class="word black" data-drag style="--rot: -2.4deg;">让好奇心</span>
-          <span class="word yellow" data-drag style="--rot: 2deg;">变成</span>
-          <span class="word yellow" data-drag style="--rot: -2.6deg;">作品</span>
-        </h1>
-
-        <div class="copy-card" data-drag>
-          <span class="copy-star" aria-hidden="true">✳</span>
-          <p>计算机科学与技术专业 2026 级本科生，正在从命令行与 Git 起步，一步步走向 Web 开发。</p>
-          <p class="copy-meta">更新于 2026.12.11 — 四川 · 成都</p>
-        </div>
-
-        <nav class="hero-links" aria-label="首屏导航">
-          <a class="glass-pill" href="#about">关于我</a>
-          <a class="glass-pill" href="#education">教育经历</a>
-          <a class="glass-pill" href="#skills">技能</a>
-          <a class="glass-pill" href="#contact">聊聊 ↗</a>
-        </nav>
-
-        <p class="stage-hint">Drag the pieces · Scroll ↓</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 跑马灯 -->
-  <div class="ticker" id="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <div class="ticker-group">
-        <p>范铠闻 <span class="star">✳</span></p>
-        <p>Computer Science <span class="star">✳</span></p>
-        <p>Web Development <span class="star">✳</span></p>
-        <p>Python <span class="star">✳</span></p>
-        <p>Git <span class="star">✳</span></p>
-        <p>Markdown <span class="star">✳</span></p>
-        <p>持续学习 <span class="star">✳</span></p>
-      </div>
-      <div class="ticker-group">
-        <p>范铠闻 <span class="star">✳</span></p>
-        <p>Computer Science <span class="star">✳</span></p>
-        <p>Web Development <span class="star">✳</span></p>
-        <p>Python <span class="star">✳</span></p>
-        <p>Git <span class="star">✳</span></p>
-        <p>Markdown <span class="star">✳</span></p>
-        <p>持续学习 <span class="star">✳</span></p>
-      </div>
-    </div>
-
-    <div class="ticker-yellow">
-      <div class="ticker-track">
-        <div class="ticker-group">
-          <p>范铠闻 <span class="star">✳</span></p>
-          <p>Computer Science <span class="star">✳</span></p>
-          <p>Web Development <span class="star">✳</span></p>
-          <p>Python <span class="star">✳</span></p>
-          <p>Git <span class="star">✳</span></p>
-          <p>Markdown <span class="star">✳</span></p>
-          <p>持续学习 <span class="star">✳</span></p>
-        </div>
-        <div class="ticker-group">
-          <p>范铠闻 <span class="star">✳</span></p>
-          <p>Computer Science <span class="star">✳</span></p>
-          <p>Web Development <span class="star">✳</span></p>
-          <p>Python <span class="star">✳</span></p>
-          <p>Git <span class="star">✳</span></p>
-          <p>Markdown <span class="star">✳</span></p>
-          <p>持续学习 <span class="star">✳</span></p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 关于 -->
-  <section class="section" id="about">
-    <div class="section-inner">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="dot"></span>01 — 关于我 / About</p>
-        <span class="hint">Scroll to explore</span>
-      </div>
-
-      <h2 class="display" data-reveal>
-        我不追求“看起来厉害”，<br>更在意每一步都<span class="marker">真实存在</span>。
-      </h2>
-
-      <div class="about-grid" data-reveal>
-        <div>
-          <p>
-            我是范铠闻，四川传媒学院计算机科学与技术专业 2026 级本科生。过去三年把数理和英语的底子打牢，
-            现在把时间交给终端、代码和浏览器。
-          </p>
-          <p>
-            目前从命令行和 Markdown 起步，正在系统学习 Git 与 Python；下一步是 Web 前端——
-            HTML、CSS、JavaScript，然后把学到的内容真正做成可以访问的页面。
-          </p>
-        </div>
-        <div>
-          <p>
-            我相信学习要留下痕迹：每一条命令、每一次提交、每一个小项目，都是在给未来的自己攒证据。
-          </p>
-          <p>
-            不追求一步到位，但追求每一步都算数。这个网站本身，就是第一个实验品。
-          </p>
-        </div>
-
-        <div class="stats">
-          <div class="stat">
-            <span class="num">03<em>周</em></span>
-            <span class="label">命令行练习</span>
-          </div>
-          <div class="stat">
-            <span class="num">04<em>项</em></span>
-            <span class="label">正在学习技能</span>
-          </div>
-          <div class="stat">
-            <span class="num">2030<em>届</em></span>
-            <span class="label">预计本科毕业</span>
+  <main id="main">
+    <section class="slide slide--cover" id="cover" data-title="封面" data-bg="#f4efe8" aria-labelledby="cover-title">
+      <div class="slide-inner cover-layout">
+        <div class="cover-copy">
+          <p class="kicker mono" data-reveal><span class="status-dot"></span> PERSONAL FILE · STILL IN PROGRESS</p>
+          <h1 class="mega-title" id="cover-title">
+            <span class="md-prefix">##</span>
+            <span class="split-name" data-split>范铠闻</span>
+          </h1>
+          <p class="serif-line" data-reveal>a curious mind, <em>made visible.</em></p>
+          <p class="identity" data-reveal>四川传媒学院 <span>·</span> 计算机科学与技术 <span>·</span> 2026</p>
+          <div class="cover-claim" data-reveal>
+            <span>让好奇心</span>
+            <em>变成</em>
+            <span>作品</span>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- 教育经历 -->
-  <section class="section" id="education">
-    <div class="section-inner">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="dot"></span>02 — 教育经历 / Education</p>
-        <span class="hint">2023 → 2030</span>
-      </div>
-
-      <div class="edu-list" data-reveal>
-        <article class="edu-row">
-          <span class="idx">01</span>
-          <span class="years">2026 — 2030</span>
-          <div class="edu-main">
-            <h3>四川传媒学院</h3>
-            <p>计算机科学与技术 · 本科在读</p>
+        <div class="portrait-collage" data-reveal>
+          <span class="tape tape--top" aria-hidden="true"></span>
+          <div class="portrait-frame">
+            <span class="portrait-fallback" aria-label="范铠闻的头像占位">范</span>
+            <!-- 可选照片：放入 assets/img/portrait.png 后会自动替换占位字。 -->
+            <img class="portrait-image" data-src="assets/img/portrait.png" alt="范铠闻" hidden>
+            <span class="portrait-caption mono">PORTRAIT / 2026</span>
           </div>
-          <span class="edu-arrow" aria-hidden="true">↗</span>
-        </article>
-
-        <article class="edu-row">
-          <span class="idx">02</span>
-          <span class="years">2023 — 2026</span>
-          <div class="edu-main">
-            <h3>高新一中陆港中学</h3>
-            <p>高中阶段 · 数理与英语基础</p>
-          </div>
-          <span class="edu-arrow" aria-hidden="true">↗</span>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 技能 -->
-  <section class="section" id="skills">
-    <div class="section-inner">
-      <div class="section-head" data-reveal>
-        <p class="eyebrow"><span class="dot"></span>03 — 技能 / Skills</p>
-        <span class="hint">In progress</span>
-      </div>
-
-      <div class="skills-list">
-        <div class="skill-row" data-reveal>
-          <div class="skill-top">
-            <span class="skill-name">命令行操作</span>
-            <span class="skill-pct">40%</span>
-          </div>
-          <div class="skill-bar"><span style="--w: 40%;"></span></div>
-          <p class="skill-note">已学习 3 周 · 常用目录与文件操作</p>
+          <svg class="cover-arrow parallax" data-speed="-18" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+          <svg class="cover-star breathe" aria-hidden="true"><use href="#icon-star"></use></svg>
+          <p class="pencil-note">learning in public,<br>one small step at a time.</p>
         </div>
 
-        <div class="skill-row" data-reveal>
-          <div class="skill-top">
-            <span class="skill-name">Markdown</span>
-            <span class="skill-pct">45%</span>
-          </div>
-          <div class="skill-bar"><span style="--w: 45%;"></span></div>
-          <p class="skill-note">已学习 1 周 · 可独立撰写技术笔记</p>
-        </div>
-
-        <div class="skill-row" data-reveal>
-          <div class="skill-top">
-            <span class="skill-name">Python 基础</span>
-            <span class="skill-pct">30%</span>
-          </div>
-          <div class="skill-bar"><span style="--w: 30%;"></span></div>
-          <p class="skill-note">了解基本语法 · 正在练习小型脚本</p>
-        </div>
-
-        <div class="skill-row" data-reveal>
-          <div class="skill-top">
-            <span class="skill-name">Git 版本控制</span>
-            <span class="skill-pct">20%</span>
-          </div>
-          <div class="skill-bar"><span style="--w: 20%;"></span></div>
-          <p class="skill-note">即将系统学习 · 已了解 init / add / commit 流程</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 联系 -->
-  <section class="contact" id="contact">
-    <div class="section-inner">
-      <p class="eyebrow" data-reveal><span class="dot"></span>04 — 联系 / Contact</p>
-
-      <h2 class="contact-title" data-reveal>有想法？<br>一起做点值得记住的事。</h2>
-
-      <div data-reveal>
-        <a class="mail" href="mailto:fkw801701@outlook.com">
-          fkw801701@outlook.com<span class="mail-arrow">↗</span>
+        <a class="scroll-cue mono" href="#about" data-nav>
+          <span>SCROLL TO OPEN</span>
+          <svg aria-hidden="true"><use href="#icon-down"></use></svg>
         </a>
+        <span class="cover-folio mono" aria-hidden="true">CHENGDU, CN<br>30.67° N / 104.06° E</span>
       </div>
+    </section>
 
-      <div class="contact-grid" data-reveal>
-        <div class="contact-item">
-          <span class="label">Email</span>
-          <a href="mailto:fkw801701@outlook.com">fkw801701@outlook.com</a>
+    <section class="slide slide--about" id="about" data-title="关于我" data-bg="#ffabc8" aria-labelledby="about-title">
+      <div class="slide-inner">
+        <header class="section-head mono" data-reveal>
+          <span>01 / ABOUT ME</span><span>NOT A HIGHLIGHT REEL</span>
+        </header>
+        <div class="about-layout">
+          <div class="about-main">
+            <h2 class="section-title" id="about-title">
+              <span class="title-line"><span class="md-prefix">##</span> 我不追求</span>
+              <span class="title-line">“看起来<em>厉害</em>”，</span>
+              <span class="title-line">更在意每一步都真实存在。</span>
+            </h2>
+            <div class="about-copy" data-reveal>
+              <p>我是范铠闻，四川传媒学院计算机科学与技术专业 2026 级本科生。过去三年把数理和英语的底子打牢，现在把时间交给终端、代码和浏览器。</p>
+              <p>目前从命令行和 Markdown 起步，正在系统学习 Git 与 Python；下一步是 Web 前端——HTML、CSS、JavaScript，然后把学到的内容真正做成可以访问的页面。</p>
+            </div>
+          </div>
+
+          <aside class="field-note" data-reveal aria-label="学习便签">
+            <span class="tape" aria-hidden="true"></span>
+            <p class="mono">FIELD NOTE / 001</p>
+            <svg class="note-spark drift" aria-hidden="true"><use href="#icon-spark"></use></svg>
+            <blockquote>不追求一步到位，<br>但追求<em>每一步都算数。</em></blockquote>
+            <p>每一条命令、每一次提交、每一个小项目，都是在给未来的自己攒证据。这个网站本身，就是第一个实验品。</p>
+            <span class="note-sign mono">FKW · 2026</span>
+          </aside>
         </div>
-        <div class="contact-item">
-          <span class="label">GitHub</span>
-          <a href="https://github.com/" target="_blank" rel="noopener">github.com ↗</a>
+        <span class="outline-word parallax" data-speed="12" aria-hidden="true">REAL</span>
+      </div>
+    </section>
+
+    <section class="slide slide--education" id="education" data-title="教育经历" data-bg="#f8d867" aria-labelledby="education-title">
+      <div class="slide-inner">
+        <header class="section-head mono" data-reveal>
+          <span>02 / EDUCATION</span><span>2023 → 2030</span>
+        </header>
+        <h2 class="section-title compact" id="education-title">
+          <span class="title-line"><span class="md-prefix">##</span> 教育经历</span>
+          <span class="title-line serif-english">learning, <em>in chapters.</em></span>
+        </h2>
+
+        <div class="ticket-stack">
+          <article class="ticket ticket--university" data-reveal>
+            <div class="ticket-year"><span>2026</span><i>—</i><span>2030</span></div>
+            <div class="ticket-body">
+              <p class="mono">UNDERGRADUATE / 01</p>
+              <h3>四川传媒学院</h3>
+              <p>计算机科学与技术 · 本科在读</p>
+            </div>
+            <div class="ticket-stub mono"><span>SCU MEDIA</span><strong>01</strong></div>
+          </article>
+          <article class="ticket ticket--school" data-reveal>
+            <div class="ticket-year"><span>2023</span><i>—</i><span>2026</span></div>
+            <div class="ticket-body">
+              <p class="mono">HIGH SCHOOL / 02</p>
+              <h3>高新一中陆港中学</h3>
+              <p>高中阶段 · 数理与英语基础</p>
+            </div>
+            <div class="ticket-stub mono"><span>FOUNDATION</span><strong>02</strong></div>
+          </article>
         </div>
-        <div class="contact-item">
-          <span class="label">Based in</span>
-          <p>四川 · 成都</p>
+        <svg class="education-star parallax" data-speed="-15" aria-hidden="true"><use href="#icon-star"></use></svg>
+      </div>
+    </section>
+
+    <section class="slide slide--skills" id="skills" data-title="技能" data-bg="#e7bfff" aria-labelledby="skills-title">
+      <div class="slide-inner">
+        <header class="section-head mono" data-reveal>
+          <span>03 / SKILLS</span><span>DRAG THE STICKERS · OR USE ARROW KEYS</span>
+        </header>
+        <div class="skills-heading">
+          <h2 class="section-title compact" id="skills-title">
+            <span class="title-line"><span class="md-prefix">##</span> 正在装进</span>
+            <span class="title-line">口袋里的<em>工具。</em></span>
+          </h2>
+          <p data-reveal>从写下的第一行命令，到能部署的页面。<br>技能还在生长，练习留有记录。</p>
+        </div>
+
+        <div class="sticker-board" id="sticker-board" data-reveal aria-label="技能贴纸区域">
+          <button class="skill-sticker sticker-a" type="button" data-drag style="--left:3%;--top:12%;--r:-4deg">HTML / CSS / JS</button>
+          <button class="skill-sticker sticker-b" type="button" data-drag style="--left:34%;--top:5%;--r:3deg">Python</button>
+          <button class="skill-sticker sticker-c" type="button" data-drag style="--left:65%;--top:15%;--r:-2deg">Git</button>
+          <button class="skill-sticker sticker-d" type="button" data-drag style="--left:16%;--top:55%;--r:2deg">Markdown</button>
+          <button class="skill-sticker sticker-e" type="button" data-drag style="--left:47%;--top:51%;--r:-3deg">C 语言</button>
+          <button class="skill-sticker sticker-f" type="button" data-drag style="--left:72%;--top:57%;--r:4deg">Linux / Nginx</button>
+          <span class="board-note mono" aria-hidden="true">PLAYGROUND<br>NOT A RATING SCALE</span>
+        </div>
+
+        <div class="marquee" aria-label="Computer Science、Web Development、Python、Git、Markdown、Keep Learning">
+          <div class="marquee-track">
+            <div class="marquee-group">
+              <span>COMPUTER SCIENCE</span><i>✳</i><span>WEB DEVELOPMENT</span><i>✳</i><span>PYTHON</span><i>✳</i><span>GIT</span><i>✳</i><span>MARKDOWN</span><i>✳</i><span>KEEP LEARNING</span><i>✳</i>
+            </div>
+            <div class="marquee-group" aria-hidden="true">
+              <span>COMPUTER SCIENCE</span><i>✳</i><span>WEB DEVELOPMENT</span><i>✳</i><span>PYTHON</span><i>✳</i><span>GIT</span><i>✳</i><span>MARKDOWN</span><i>✳</i><span>KEEP LEARNING</span><i>✳</i>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <footer class="footer">
-        <div class="footer-inner">
-          <span>© 2026 范铠闻</span>
-          <span>Built with HTML &amp; CSS</span>
-          <a href="#top">回到顶部 ↑</a>
+    <section class="slide slide--projects" id="projects" data-title="项目" data-bg="#5d9dc5" aria-labelledby="projects-title">
+      <div class="slide-inner">
+        <header class="section-head mono" data-reveal>
+          <span>04 / SELECTED FILES</span><span>SMALL PROJECTS, REAL PROCESS</span>
+        </header>
+        <div class="projects-heading">
+          <h2 class="section-title compact" id="projects-title">
+            <span class="title-line"><span class="md-prefix">##</span> 做一点，</span>
+            <span class="title-line">再把它<em>做完。</em></span>
+          </h2>
+          <p data-reveal>没有虚构的成果数字。这里只记录真正做过、正在做的东西。</p>
         </div>
-      </footer>
+
+        <div class="project-grid">
+          <article class="project-card project-card--paper" data-reveal>
+            <div class="project-top mono"><span>FILE 001</span><span>WEB / 2026</span></div>
+            <h3>个人主页 /<br>简历网站</h3>
+            <p>把学习过程做成一个能访问的页面，使用 Git 管理版本，并通过 Nginx 部署。</p>
+            <ul class="tag-list mono" aria-label="项目技术"><li>HTML</li><li>CSS</li><li>GIT</li><li>NGINX</li></ul>
+            <a class="project-link" href="https://github.com/MSJMchen/my-website" target="_blank" rel="noopener">查看 GitHub 仓库 <svg aria-hidden="true"><use href="#icon-diagonal"></use></svg></a>
+          </article>
+          <article class="project-card project-card--yellow" data-reveal>
+            <div class="project-top mono"><span>FILE 002</span><span>C / PRACTICE</span></div>
+            <h3>C 语言<br>课程练习</h3>
+            <p>围绕课程内容练习 C 语言基础，把语法、输入输出与小型程序留在练习记录里。</p>
+            <ul class="tag-list mono" aria-label="项目技术"><li>C</li><li>PRACTICE</li></ul>
+            <span class="project-status mono">LEARNING LOG · IN PROGRESS</span>
+          </article>
+          <article class="project-card project-card--mint" data-reveal>
+            <div class="project-top mono"><span>FILE 003</span><span>SETUP / TOOLS</span></div>
+            <h3>C 语言<br>开发环境搭建</h3>
+            <p>从编译器、编辑器到命令行，把写代码之前需要的环境一步步搭起来。</p>
+            <ul class="tag-list mono" aria-label="项目技术"><li>C</li><li>CLI</li><li>SETUP</li></ul>
+            <span class="project-status mono">FIRST STEP · COMPLETED</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide--now" id="now" data-title="正在做的事" data-bg="#1c3d24" aria-labelledby="now-title">
+      <div class="slide-inner now-layout">
+        <div class="now-copy">
+          <header class="section-head mono" data-reveal>
+            <span>05 / NOW</span><span>UPDATED · 2026</span>
+          </header>
+          <h2 class="section-title compact" id="now-title">
+            <span class="title-line"><span class="md-prefix">##</span> 下一步，</span>
+            <span class="title-line">把学到的东西<em>做成页面。</em></span>
+          </h2>
+          <p class="now-intro" data-reveal>正在系统学习 Git 与 Python，同时向 Web 前端前进：HTML、CSS、JavaScript。目标不是收藏更多教程，而是把每次学习变成可以打开、可以使用、可以继续改进的作品。</p>
+          <ol class="next-list" data-reveal>
+            <li><span class="mono">01</span><strong>打牢基础</strong><p>命令行、Git、Python 与计算机基础。</p></li>
+            <li><span class="mono">02</span><strong>进入前端</strong><p>HTML、CSS、JavaScript 与浏览器。</p></li>
+            <li><span class="mono">03</span><strong>持续发布</strong><p>用项目留下真实、可验证的学习痕迹。</p></li>
+          </ol>
+        </div>
+
+        <div class="terminal-card" data-reveal aria-label="学习路径终端示意">
+          <div class="terminal-bar mono"><span>FKW — PROGRESS.SH</span><span class="terminal-dots" aria-hidden="true">○ ○ ○</span></div>
+          <div class="terminal-body mono">
+            <p><span class="prompt">$</span> current_status</p>
+            <p class="terminal-output">learning = true<br>curiosity = always<br>perfect = false</p>
+            <p><span class="prompt">$</span> next_step</p>
+            <p class="terminal-output accent-text">learn → build → publish → repeat<span class="caret" aria-hidden="true"></span></p>
+          </div>
+          <svg class="terminal-star breathe" aria-hidden="true"><use href="#icon-star"></use></svg>
+          <span class="tape tape--terminal" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide slide--contact" id="contact" data-title="联系" data-bg="#fc4109" aria-labelledby="contact-title">
+      <div class="slide-inner contact-layout">
+        <header class="section-head mono" data-reveal>
+          <span>06 / CONTACT</span><span>A MESSAGE IS A GOOD START</span>
+        </header>
+        <div class="contact-main">
+          <div class="contact-copy">
+            <h2 class="section-title" id="contact-title">
+              <span class="title-line"><span class="md-prefix">##</span> 有想法？</span>
+              <span class="title-line">一起做点<em>值得记住</em>的事。</span>
+            </h2>
+            <p data-reveal>学习交流、项目建议，或者只是打个招呼。</p>
+          </div>
+
+          <div class="envelope" data-reveal>
+            <span class="tape tape--envelope" aria-hidden="true"></span>
+            <div class="postmark mono" aria-hidden="true"><span>CHENGDU</span><strong>2026</strong><span>READY TO SEND</span></div>
+            <p class="mono">EMAIL / CLICK TO COPY</p>
+            <button class="email-copy" id="copy-email" type="button" data-email="fkw801701@outlook.com" aria-describedby="copy-hint">fkw801701@outlook.com</button>
+            <span class="copy-hint mono" id="copy-hint">点击复制邮箱地址</span>
+            <a class="write-mail" href="mailto:fkw801701@outlook.com">直接写邮件 <svg aria-hidden="true"><use href="#icon-diagonal"></use></svg></a>
+          </div>
+        </div>
+
+        <div class="contact-links" data-reveal>
+          <a href="https://github.com/MSJMchen" target="_blank" rel="noopener"><span class="mono">GITHUB</span><strong>github.com/MSJMchen</strong><svg aria-hidden="true"><use href="#icon-diagonal"></use></svg></a>
+          <a href="http://47.109.84.234/" target="_blank" rel="noopener"><span class="mono">CURRENT SITE</span><strong>47.109.84.234</strong><svg aria-hidden="true"><use href="#icon-diagonal"></use></svg></a>
+        </div>
+        <span class="contact-outline parallax" data-speed="10" aria-hidden="true">HELLO</span>
+      </div>
+    </section>
+
+    <section class="slide slide--index" id="index" data-title="索引" data-bg="#f4efe8" aria-labelledby="index-title">
+      <div class="slide-inner index-layout">
+        <header class="section-head mono" data-reveal>
+          <span>07 / INDEX</span><span>END OF FILE · START AGAIN ANYTIME</span>
+        </header>
+        <h2 class="section-title compact" id="index-title">
+          <span class="title-line"><span class="md-prefix">##</span> 这份简历的</span>
+          <span class="title-line"><em>目录与原稿。</em></span>
+        </h2>
+
+        <div class="index-grid">
+          <nav class="index-list" aria-label="完整分屏目录" data-reveal>
+            <a href="#cover" data-nav><span class="mono">00</span><strong>封面</strong><span>Cover</span></a>
+            <a href="#about" data-nav><span class="mono">01</span><strong>关于我</strong><span>About</span></a>
+            <a href="#education" data-nav><span class="mono">02</span><strong>教育经历</strong><span>Education</span></a>
+            <a href="#skills" data-nav><span class="mono">03</span><strong>技能</strong><span>Skills</span></a>
+            <a href="#projects" data-nav><span class="mono">04</span><strong>项目</strong><span>Projects</span></a>
+            <a href="#now" data-nav><span class="mono">05</span><strong>正在做的事</strong><span>Now</span></a>
+            <a href="#contact" data-nav><span class="mono">06</span><strong>联系</strong><span>Contact</span></a>
+            <a href="#index" data-nav><span class="mono">07</span><strong>索引</strong><span>Index</span></a>
+          </nav>
+
+          <div class="raw-file" data-reveal>
+            <div class="raw-head mono"><span>RESUME.MD</span><span>READ ONLY</span></div>
+            <pre><code># 范铠闻
+
+> 四川传媒学院 · 计算机科学与技术
+> 2026 级本科生（2026—2030）
+
+## 关于
+让好奇心变成作品。
+不追求一步到位，但追求每一步都算数。
+
+## 教育
+- 四川传媒学院 / 2026—2030
+- 高新一中陆港中学 / 2023—2026
+
+## 技能
+HTML / CSS / JavaScript · Python · Git
+Markdown · C 语言 · Linux / Nginx
+
+## 联系
+fkw801701@outlook.com
+github.com/MSJMchen</code></pre>
+          </div>
+        </div>
+        <footer class="index-footer mono">
+          <span>© 2026 范铠闻 · MADE WITH CURIOSITY</span>
+          <a href="#cover" data-nav>BACK TO COVER ↑</a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="index-panel" id="index-panel" aria-labelledby="panel-title">
+    <div class="panel-inner">
+      <header class="panel-head">
+        <p class="mono">HUMAN.RESUME / TABLE OF CONTENTS</p>
+        <button class="panel-close" id="index-close" type="button" aria-label="关闭目录">CLOSE <span aria-hidden="true">×</span></button>
+      </header>
+      <h2 id="panel-title"><span class="md-prefix">##</span> pick a <em>page.</em></h2>
+      <nav class="panel-links" aria-label="快捷分屏目录">
+        <a href="#cover" data-nav><span>00</span>封面</a>
+        <a href="#about" data-nav><span>01</span>关于我</a>
+        <a href="#education" data-nav><span>02</span>教育经历</a>
+        <a href="#skills" data-nav><span>03</span>技能</a>
+        <a href="#projects" data-nav><span>04</span>项目</a>
+        <a href="#now" data-nav><span>05</span>正在做的事</a>
+        <a href="#contact" data-nav><span>06</span>联系</a>
+        <a href="#index" data-nav><span>07</span>索引与原稿</a>
+      </nav>
+      <p class="panel-foot mono">ESC TO CLOSE · ARROW KEYS TO EXPLORE</p>
     </div>
-  </section>
+  </dialog>
 
-  <script>
-    (function () {
-      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      /* 滚动进场 */
-      var revealEls = document.querySelectorAll('[data-reveal]');
-      if (!reduceMotion && 'IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              io.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
-        revealEls.forEach(function (el) { io.observe(el); });
-      } else {
-        revealEls.forEach(function (el) { el.classList.add('is-visible'); });
-      }
-
-      /* 跑马灯：鼠标位置黄色显影 */
-      var ticker = document.getElementById('ticker');
-      if (ticker) {
-        ticker.addEventListener('mousemove', function (e) {
-          var rect = ticker.getBoundingClientRect();
-          ticker.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100).toFixed(2) + '%');
-          ticker.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100).toFixed(2) + '%');
-        });
-        ticker.addEventListener('mouseleave', function () {
-          ticker.style.setProperty('--mx', '-30%');
-          ticker.style.setProperty('--my', '50%');
-        });
-      }
-
-      /* 首屏元素可拖动 */
-      var draggables = document.querySelectorAll('[data-drag]');
-      draggables.forEach(function (el) {
-        var startX = 0, startY = 0, baseX = 0, baseY = 0, active = false;
-
-        el.addEventListener('pointerdown', function (e) {
-          if (e.button !== 0 && e.pointerType === 'mouse') return;
-          active = true;
-          startX = e.clientX;
-          startY = e.clientY;
-          baseX = parseFloat(el.dataset.tx || '0');
-          baseY = parseFloat(el.dataset.ty || '0');
-          el.classList.add('dragging');
-          el.setPointerCapture(e.pointerId);
-        });
-
-        el.addEventListener('pointermove', function (e) {
-          if (!active) return;
-          var x = baseX + (e.clientX - startX);
-          var y = baseY + (e.clientY - startY);
-          el.dataset.tx = x;
-          el.dataset.ty = y;
-          el.style.translate = x + 'px ' + y + 'px';
-        });
-
-        function stop() {
-          if (!active) return;
-          active = false;
-          el.classList.remove('dragging');
-        }
-
-        el.addEventListener('pointerup', stop);
-        el.addEventListener('pointercancel', stop);
-      });
-
-      /* 移动端菜单 */
-      var menuBtn = document.getElementById('menu-btn');
-      var menu = document.getElementById('mobile-menu');
-
-      function setMenu(open) {
-        menuBtn.classList.toggle('open', open);
-        menu.classList.toggle('open', open);
-        menuBtn.setAttribute('aria-expanded', String(open));
-        menuBtn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
-        document.body.style.overflow = open ? 'hidden' : '';
-      }
-
-      if (menuBtn && menu) {
-        menuBtn.addEventListener('click', function () {
-          setMenu(!menu.classList.contains('open'));
-        });
-        menu.querySelectorAll('a').forEach(function (a) {
-          a.addEventListener('click', function () { setMenu(false); });
-        });
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') setMenu(false);
-        });
-      }
-    })();
-  </script>
-
+  <div class="toast mono" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
 </body>
 </html>
