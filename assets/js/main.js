@@ -27,6 +27,33 @@
 
   function pad(number) { return String(number).padStart(2, '0'); }
 
+  var SCRAMBLE_CHARS = '▚▞▙ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/—+';
+
+  function scrambleText(element, text, duration) {
+    if (!element) return;
+    if (!motionOK || reduceMotion.matches) {
+      element.textContent = text;
+      return;
+    }
+    var start = performance.now();
+    var length = text.length;
+
+    function frame(now) {
+      var progress = Math.min(1, (now - start) / duration);
+      var revealed = Math.floor(progress * length);
+      var output = '';
+      for (var i = 0; i < length; i++) {
+        if (i < revealed || text.charAt(i) === ' ') output += text.charAt(i);
+        else output += SCRAMBLE_CHARS.charAt(Math.floor(Math.random() * SCRAMBLE_CHARS.length));
+      }
+      element.textContent = output;
+      if (progress < 1) window.requestAnimationFrame(frame);
+      else element.textContent = text;
+    }
+
+    window.requestAnimationFrame(frame);
+  }
+
   function indexFromHash() {
     var id = window.location.hash.slice(1);
     var index = sections.findIndex(function (section) { return section.id === id; });
@@ -40,7 +67,19 @@
     var section = sections[index];
 
     pageCount.textContent = pad(index + 1) + ' / ' + pad(sections.length);
-    if (hudCrumb) hudCrumb.textContent = pad(index + 1) + ' — ' + (section.dataset.crumb || '');
+    if (hudCrumb) {
+      var crumbText = pad(index + 1) + ' — ' + (section.dataset.crumb || '');
+      if (changed && motionOK) scrambleText(hudCrumb, crumbText, 420);
+      else hudCrumb.textContent = crumbText;
+    }
+
+    /* 换屏时给章节标题做一次文字替换动画 */
+    var headLabel = section.querySelector('.section-head > span');
+    if (headLabel && changed && motionOK) {
+      var headText = headLabel.dataset.label || headLabel.textContent;
+      headLabel.dataset.label = headText;
+      scrambleText(headLabel, headText, 460);
+    }
     document.body.dataset.section = section.id;
     themeColor.setAttribute('content', section.dataset.bg);
 
@@ -462,6 +501,31 @@
         );
       }
 
+      /* 贴纸：按不同深度随滚动漂移 */
+      var slideStickers = Array.prototype.slice.call(section.querySelectorAll('.sticker'));
+      slideStickers.forEach(function (sticker, stickerIndex) {
+        var depth = 9 + (stickerIndex % 3) * 6;
+        gsap.fromTo(sticker, { yPercent: depth }, {
+          yPercent: -depth,
+          ease: 'none',
+          scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: .85 }
+        });
+      });
+
+      /* 贴纸：甩落入场（封面单独走开场时间轴） */
+      var stickerTilts = Array.prototype.slice.call(section.querySelectorAll('.sticker-tilt'));
+      if (index > 0 && stickerTilts.length) {
+        gsap.fromTo(stickerTilts,
+          { y: -90, scale: .7, opacity: 0, rotation: index % 2 ? 16 : -16 },
+          {
+            y: 0, scale: 1, opacity: 1, rotation: 0,
+            duration: .85, ease: 'back.out(1.8)',
+            stagger: { each: .09, from: 'random' },
+            scrollTrigger: entryTrigger
+          }
+        );
+      }
+
       ScrollTrigger.create({
         trigger: section,
         start: 'top center',
@@ -476,11 +540,17 @@
       return !element.closest('[aria-hidden="true"]') && !element.classList.contains('title-line');
     });
     var coverMasks = maskTitleLines(cover);
+    var coverStickers = Array.prototype.slice.call(cover.querySelectorAll('.sticker-tilt'));
 
     gsap.timeline({ delay: .12, defaults: { ease: 'power3.out' } })
       .fromTo(coverMasks, { yPercent: 108 }, { yPercent: 0, duration: .95, stagger: .09 }, 0)
       .fromTo(characters, { yPercent: 120 }, { yPercent: 0, duration: 1.05, stagger: .09 }, .05)
-      .fromTo(coverItems, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: .85, stagger: .06 }, .16);
+      .fromTo(coverItems, { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: .85, stagger: .06 }, .16)
+      .fromTo(coverStickers,
+        { y: -90, scale: .7, opacity: 0, rotation: -16 },
+        { y: 0, scale: 1, opacity: 1, rotation: 0, duration: .9, ease: 'back.out(1.8)', stagger: { each: .1, from: 'random' } },
+        .34
+      );
 
     /* 封面随鼠标轻微视差，像镜头扫过 */
     if (finePointer.matches) {
@@ -510,6 +580,74 @@
         start: 'top center',
         end: 'bottom center',
         onToggle: function (self) { if (self.isActive) updateActive(index, true); }
+      });
+    });
+  }
+
+  /* ============ 贴纸磁吸 / 跑马灯随滚动变速 ============ */
+  if (motionOK) {
+    var magnetItems = Array.prototype.slice.call(document.querySelectorAll('.sticker')).map(function (host) {
+      return { host: host, art: host.querySelector('.sticker-art'), x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0, cx: 0, cy: 0, reach: 0 };
+    }).filter(function (item) { return item.art; });
+
+    var marqueeAnims = [];
+    Array.prototype.slice.call(document.querySelectorAll('.marquee-track')).forEach(function (track) {
+      if (typeof track.getAnimations !== 'function') return;
+      track.getAnimations().forEach(function (animation) { marqueeAnims.push(animation); });
+    });
+
+    var pointerX = -9999;
+    var pointerY = -9999;
+    var lastScroll = window.scrollY;
+    var scrollVelocity = 0;
+    var rectClock = 0;
+
+    window.addEventListener('pointermove', function (event) {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+    }, { passive: true });
+
+    gsap.ticker.add(function (time) {
+      var now = typeof time === 'number' ? time * 1000 : performance.now();
+
+      if (marqueeAnims.length) {
+        var currentScroll = window.scrollY;
+        scrollVelocity += (currentScroll - lastScroll - scrollVelocity) * .16;
+        lastScroll = currentScroll;
+        var rate = 1 + Math.min(2.2, Math.abs(scrollVelocity) * .085);
+        marqueeAnims.forEach(function (animation) {
+          if (animation.playbackRate !== rate) animation.playbackRate = rate;
+        });
+      }
+
+      if (!finePointer.matches || !magnetItems.length) return;
+
+      if (now - rectClock > 220) {
+        rectClock = now;
+        magnetItems.forEach(function (item) {
+          var rect = item.host.getBoundingClientRect();
+          if (!rect.width) return;
+          item.cx = rect.left + rect.width / 2;
+          item.cy = rect.top + rect.height / 2;
+          item.reach = rect.width + 110;
+        });
+      }
+
+      magnetItems.forEach(function (item) {
+        if (!item.cx && !item.cy) return;
+        var dx = pointerX - item.cx;
+        var dy = pointerY - item.cy;
+        var distance = Math.sqrt(dx * dx + dy * dy);
+        var pull = distance < item.reach ? 1 - distance / item.reach : 0;
+        item.tx = dx * .13 * pull;
+        item.ty = dy * .13 * pull;
+        item.tr = dx * .04 * pull;
+        item.x += (item.tx - item.x) * .12;
+        item.y += (item.ty - item.y) * .12;
+        item.r += (item.tr - item.r) * .12;
+        item.art.style.setProperty('--mx', item.x.toFixed(1) + 'px');
+        item.art.style.setProperty('--my', item.y.toFixed(1) + 'px');
+        item.art.style.setProperty('--mr', item.r.toFixed(1) + 'deg');
       });
     });
   }
@@ -545,6 +683,7 @@
     var mouseY = -100;
     var ringX = -100;
     var ringY = -100;
+    var snapTarget = null;
 
     window.addEventListener('pointermove', function (event) {
       mouseX = event.clientX;
@@ -552,9 +691,21 @@
       dot.style.transform = 'translate3d(' + mouseX + 'px,' + mouseY + 'px,0) translate(-50%,-50%)';
     }, { passive: true });
 
+    document.addEventListener('pointerover', function (event) {
+      snapTarget = event.target.closest('[data-drag]');
+    });
+
     function renderCursor() {
-      ringX += (mouseX - ringX) * .16;
-      ringY += (mouseY - ringY) * .16;
+      var targetX = mouseX;
+      var targetY = mouseY;
+      /* 悬停在可拖拽贴纸上时，光标环吸附到贴纸中心 */
+      if (snapTarget) {
+        var snapRect = snapTarget.getBoundingClientRect();
+        targetX = snapRect.left + snapRect.width / 2;
+        targetY = snapRect.top + snapRect.height / 2;
+      }
+      ringX += (targetX - ringX) * .16;
+      ringY += (targetY - ringY) * .16;
       ring.style.transform = 'translate3d(' + ringX + 'px,' + ringY + 'px,0) translate(-50%,-50%)';
       window.requestAnimationFrame(renderCursor);
     }

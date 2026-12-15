@@ -340,6 +340,33 @@ html.motion-deck { scroll-snap-type: none; }
 .tape--top { top: -15px; left: 50%; transform: translateX(-50%) rotate(-5deg); }
 .tape--projects { top: 9vh; right: 22vw; transform: rotate(-7deg); opacity: .85; }
 
+/* ============ 贴纸包 ============ */
+.sticker {
+  position: absolute;
+  top: var(--y, 20%);
+  left: var(--x, 4%);
+  z-index: 2;
+  width: var(--size, 110px);
+  rotate: var(--r, 0deg);
+  pointer-events: none;
+}
+
+.sticker-tilt { display: block; }
+
+.sticker-art {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 62%;
+  filter: drop-shadow(4px 7px 0 rgba(32, 30, 31, .14));
+  animation: stickerFloat var(--fd, 7s) ease-in-out infinite;
+  animation-delay: var(--fdelay, -1s);
+}
+
+.slide--now .sticker-art { filter: drop-shadow(4px 7px 0 rgba(0, 0, 0, .32)); }
+.slide--contact .sticker-art { filter: drop-shadow(4px 7px 0 rgba(32, 30, 31, .2)); }
+.slide--skills .sticker-art { filter: drop-shadow(4px 7px 0 rgba(32, 30, 31, .12)); }
+
 /* ============ HUD ============ */
 .hud {
   position: fixed;
@@ -1234,6 +1261,10 @@ html.motion-deck { scroll-snap-type: none; }
 @keyframes nudge { 50% { transform: translateY(5px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes steamRise { 50% { transform: translateY(-16px) scaleY(1.06); opacity: .16; } }
+@keyframes stickerFloat {
+  0%, 100% { transform: translate(var(--mx, 0px), var(--my, 0px)) rotate(var(--mr, 0deg)); }
+  50% { transform: translate(var(--mx, 0px), calc(var(--my, 0px) - 7px)) rotate(calc(var(--mr, 0deg) + 2.2deg)); }
+}
 @keyframes grainShift {
   0% { transform: translate(0, 0); }
   33% { transform: translate(-2px, 1px); }
@@ -1297,6 +1328,9 @@ html.motion-deck { scroll-snap-type: none; }
   .prop-stamp--admit { width: 80px; top: 12vh; right: 3vw; opacity: .7; }
   .prop-badge { display: none; }
   .tape--projects { display: none; }
+
+  .sticker { display: none; }
+  .sticker--m { display: block; width: calc(var(--size, 110px) * .62); opacity: .92; }
 
   .cover-layout { grid-template-columns: minmax(0, 1fr) 104px; gap: 8px; align-items: center; }
   .kicker { max-width: 210px; margin-bottom: 26px; font-size: 10px; }
@@ -1430,6 +1464,7 @@ html.motion-deck { scroll-snap-type: none; }
   .ticket-stack { margin-top: 18px; }
   .ticket { min-height: 128px; }
   .sticker-board { min-height: 210px; margin-bottom: 46px; }
+  .sticker { width: calc(var(--size, 110px) * .82); }
   .project-grid { margin-top: 28px; }
   .project-card { min-height: 292px; }
   .project-card h3 { margin-top: 14px; }
