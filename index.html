@@ -6,6 +6,7 @@
   <meta name="description" content="范铠闻的个人简历：计算机科学与技术专业本科生，正在学习 Web 前端、Python、Git 与命令行。">
   <meta name="theme-color" content="#f4efe8">
   <title>范铠闻 — HUMAN.RESUME</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-serif-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cutive-mono-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,6 +19,8 @@
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="page-bg" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="halftone" aria-hidden="true"></div>
 
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
@@ -36,6 +39,15 @@
       <symbol id="icon-down" viewBox="0 0 24 24">
         <path d="M12 3v17m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
+      <symbol id="icon-scribble" viewBox="0 0 200 120">
+        <path d="M28 74c8-33 44-53 79-47 31 5 48 31 38 49-11 20-49 25-74 12-19-10-25-32-10-43 13-10 36-6 44 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-clip" viewBox="0 0 40 100">
+        <path d="M28 30v44a12 12 0 0 1-24 0V24a8 8 0 0 1 16 0v48a4 4 0 0 1-8 0V34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-steam" viewBox="0 0 120 120">
+        <path d="M38 108c-16-13 10-21-2-36-9-12 6-16 4-27M62 108c-14-15 12-22 0-38-8-11 8-16 5-28M86 108c-13-14 11-21-1-36-8-11 7-15 4-26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
     </defs>
   </svg>
 
@@ -43,10 +55,11 @@
     <a class="brand" href="#cover" data-nav aria-label="返回封面">
       <strong>范铠闻</strong><span>/ HUMAN.RESUME</span>
     </a>
-    <div class="hud-meta mono">
-      <span class="file-no">FILE 001</span>
-      <span id="page-count" aria-live="polite">01 / 08</span>
-      <a class="index-open" id="index-open" href="#index">INDEX <span aria-hidden="true">↗</span></a>
+    <div class="hud-meta">
+      <span class="hud-crumb mono" id="hud-crumb">01 — COVER</span>
+      <span class="file-no mono">FILE 001</span>
+      <span class="hud-page mono" id="page-count" aria-live="polite">01 / 08</span>
+      <a class="index-open mono" id="index-open" href="#index">INDEX <span aria-hidden="true">↗</span></a>
     </div>
   </header>
 
@@ -62,48 +75,73 @@
   </nav>
 
   <main id="main">
-    <section class="slide slide--cover" id="cover" data-title="封面" data-bg="#f4efe8" aria-labelledby="cover-title">
+    <!-- 01 封面 -->
+    <section class="slide slide--cover" id="cover" data-title="封面" data-crumb="COVER" data-bg="#f4efe8" aria-labelledby="cover-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">01</span>
+        <span class="prop prop--blob prop--blob-cover"></span>
+        <svg class="prop prop--scribble prop--scribble-cover"><use href="#icon-scribble"></use></svg>
+        <svg class="prop prop--starburst prop--starburst-cover"><use href="#icon-star"></use></svg>
+      </div>
       <div class="slide-inner cover-layout">
         <div class="cover-copy">
-          <p class="kicker mono" data-reveal><span class="status-dot"></span> PERSONAL FILE · STILL IN PROGRESS</p>
+          <p class="kicker mono"><span class="status-dot"></span> PERSONAL FILE · STILL IN PROGRESS</p>
           <h1 class="mega-title" id="cover-title">
             <span class="md-prefix">##</span>
             <span class="split-name" data-split>范铠闻</span>
           </h1>
-          <p class="serif-line" data-reveal>a curious mind, <em>made visible.</em></p>
-          <p class="identity" data-reveal>四川传媒学院 <span>·</span> 计算机科学与技术 <span>·</span> 2026</p>
-          <div class="cover-claim" data-reveal>
-            <span>让好奇心</span>
+          <p class="serif-line">a personal file, <em>(in progress)</em></p>
+          <p class="identity">四川传媒学院 <span>·</span> 计算机科学与技术 <span>·</span> 2026</p>
+          <div class="cover-claim">
+            <span class="claim-chip">让好奇心</span>
             <em>变成</em>
-            <span>作品</span>
+            <span class="claim-chip claim-chip--ink">作品</span>
+          </div>
+          <div class="cover-meta mono">
+            <span>CHENGDU, CN</span><i>✳</i><span>30.67° N / 104.06° E</span><i>✳</i><span>UPDATE 2026</span>
           </div>
         </div>
 
-        <div class="portrait-collage" data-reveal>
-          <span class="tape tape--top" aria-hidden="true"></span>
+        <div class="portrait-collage">
+          <span class="tape tape--top"></span>
           <div class="portrait-frame">
             <span class="portrait-fallback" aria-label="范铠闻的头像占位">范</span>
             <!-- 可选照片：放入 assets/img/portrait.png 后会自动替换占位字。 -->
             <img class="portrait-image" data-src="assets/img/portrait.png" alt="范铠闻" hidden>
             <span class="portrait-caption mono">PORTRAIT / 2026</span>
           </div>
-          <svg class="cover-arrow parallax" data-speed="-18" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+          <div class="mini-frame">
+            <span class="mono">CS / 2026</span>
+            <em>first year</em>
+          </div>
+          <svg class="cover-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
           <svg class="cover-star breathe" aria-hidden="true"><use href="#icon-star"></use></svg>
           <p class="pencil-note">learning in public,<br>one small step at a time.</p>
+          <svg class="prop-badge cover-badge" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="badge-cover" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+            <text><textPath href="#badge-cover">SCROLL · OPEN THE FILE · SCROLL · OPEN THE FILE · </textPath></text>
+            <path d="M60 47v26M51 64l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
 
         <a class="scroll-cue mono" href="#about" data-nav>
           <span>SCROLL TO OPEN</span>
           <svg aria-hidden="true"><use href="#icon-down"></use></svg>
         </a>
-        <span class="cover-folio mono" aria-hidden="true">CHENGDU, CN<br>30.67° N / 104.06° E</span>
       </div>
     </section>
 
-    <section class="slide slide--about" id="about" data-title="关于我" data-bg="#ffabc8" aria-labelledby="about-title">
+    <!-- 02 关于 -->
+    <section class="slide slide--about" id="about" data-title="关于我" data-crumb="ABOUT" data-bg="#ffabc8" aria-labelledby="about-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">02</span>
+        <span class="prop prop--halftone prop--halftone-about"></span>
+        <svg class="prop prop--scribble prop--scribble-about"><use href="#icon-scribble"></use></svg>
+        <svg class="prop prop--spark prop--spark-about"><use href="#icon-spark"></use></svg>
+      </div>
       <div class="slide-inner">
-        <header class="section-head mono" data-reveal>
-          <span>01 / ABOUT ME</span><span>NOT A HIGHLIGHT REEL</span>
+        <header class="section-head mono">
+          <span>02 / ABOUT ME</span><span>NOT A HIGHLIGHT REEL</span>
         </header>
         <div class="about-layout">
           <div class="about-main">
@@ -112,14 +150,15 @@
               <span class="title-line">“看起来<em>厉害</em>”，</span>
               <span class="title-line">更在意每一步都真实存在。</span>
             </h2>
-            <div class="about-copy" data-reveal>
+            <p class="statement">the honest <em>(learning log)</em></p>
+            <div class="about-copy">
               <p>我是范铠闻，四川传媒学院计算机科学与技术专业 2026 级本科生。过去三年把数理和英语的底子打牢，现在把时间交给终端、代码和浏览器。</p>
               <p>目前从命令行和 Markdown 起步，正在系统学习 Git 与 Python；下一步是 Web 前端——HTML、CSS、JavaScript，然后把学到的内容真正做成可以访问的页面。</p>
             </div>
           </div>
 
-          <aside class="field-note" data-reveal aria-label="学习便签">
-            <span class="tape" aria-hidden="true"></span>
+          <aside class="field-note" aria-label="学习便签">
+            <span class="tape"></span>
             <p class="mono">FIELD NOTE / 001</p>
             <svg class="note-spark drift" aria-hidden="true"><use href="#icon-spark"></use></svg>
             <blockquote>不追求一步到位，<br>但追求<em>每一步都算数。</em></blockquote>
@@ -127,22 +166,45 @@
             <span class="note-sign mono">FKW · 2026</span>
           </aside>
         </div>
-        <span class="outline-word parallax" data-speed="12" aria-hidden="true">REAL</span>
+
+        <div class="marquee marquee--about" aria-hidden="true">
+          <div class="marquee-track">
+            <div class="marquee-group">
+              <span>LEARN</span><i>✳</i><span>BUILD</span><i>✳</i><span>PUBLISH</span><i>✳</i><span>REPEAT</span><i>✳</i><span>LEARN</span><i>✳</i><span>BUILD</span><i>✳</i><span>PUBLISH</span><i>✳</i><span>REPEAT</span><i>✳</i>
+            </div>
+            <div class="marquee-group">
+              <span>LEARN</span><i>✳</i><span>BUILD</span><i>✳</i><span>PUBLISH</span><i>✳</i><span>REPEAT</span><i>✳</i><span>LEARN</span><i>✳</i><span>BUILD</span><i>✳</i><span>PUBLISH</span><i>✳</i><span>REPEAT</span><i>✳</i>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="slide slide--education" id="education" data-title="教育经历" data-bg="#f8d867" aria-labelledby="education-title">
+    <!-- 03 教育 -->
+    <section class="slide slide--education" id="education" data-title="教育经历" data-crumb="EDUCATION" data-bg="#f8d867" aria-labelledby="education-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">03</span>
+        <span class="prop prop--barcode prop--barcode-left"></span>
+        <svg class="prop prop--starburst prop--starburst-edu"><use href="#icon-star"></use></svg>
+        <svg class="prop-stamp prop-stamp--admit" viewBox="0 0 140 140">
+          <defs><path id="stamp-admit" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs>
+          <circle cx="70" cy="70" r="60" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="70" cy="70" r="46" fill="none" stroke="currentColor" stroke-width="1"/>
+          <text><textPath href="#stamp-admit">ADMITTED · CHENGDU · ADMITTED · CHENGDU · </textPath></text>
+          <text class="stamp-mid" x="70" y="70">2026</text>
+        </svg>
+      </div>
       <div class="slide-inner">
-        <header class="section-head mono" data-reveal>
-          <span>02 / EDUCATION</span><span>2023 → 2030</span>
+        <header class="section-head mono">
+          <span>03 / EDUCATION</span><span>2023 → 2030</span>
         </header>
         <h2 class="section-title compact" id="education-title">
           <span class="title-line"><span class="md-prefix">##</span> 教育经历</span>
-          <span class="title-line serif-english">learning, <em>in chapters.</em></span>
         </h2>
+        <p class="statement">learning, in <em>(chapters)</em></p>
 
         <div class="ticket-stack">
-          <article class="ticket ticket--university" data-reveal>
+          <article class="ticket ticket--university">
             <div class="ticket-year"><span>2026</span><i>—</i><span>2030</span></div>
             <div class="ticket-body">
               <p class="mono">UNDERGRADUATE / 01</p>
@@ -151,7 +213,7 @@
             </div>
             <div class="ticket-stub mono"><span>SCU MEDIA</span><strong>01</strong></div>
           </article>
-          <article class="ticket ticket--school" data-reveal>
+          <article class="ticket ticket--school">
             <div class="ticket-year"><span>2023</span><i>—</i><span>2026</span></div>
             <div class="ticket-body">
               <p class="mono">HIGH SCHOOL / 02</p>
@@ -161,30 +223,43 @@
             <div class="ticket-stub mono"><span>FOUNDATION</span><strong>02</strong></div>
           </article>
         </div>
-        <svg class="education-star parallax" data-speed="-15" aria-hidden="true"><use href="#icon-star"></use></svg>
       </div>
     </section>
 
-    <section class="slide slide--skills" id="skills" data-title="技能" data-bg="#e7bfff" aria-labelledby="skills-title">
+    <!-- 04 技能 -->
+    <section class="slide slide--skills" id="skills" data-title="技能" data-crumb="SKILLS" data-bg="#e7bfff" aria-labelledby="skills-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">04</span>
+        <span class="prop prop--halftone prop--halftone-skills"></span>
+        <svg class="prop prop--scribble prop--scribble-skills"><use href="#icon-scribble"></use></svg>
+        <svg class="prop-badge skills-badge" viewBox="0 0 120 120">
+          <defs><path id="badge-skills" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+          <text><textPath href="#badge-skills">DRAG ME · PLAY AROUND · DRAG ME · PLAY AROUND · </textPath></text>
+          <use href="#icon-star" x="44" y="44" width="32" height="32"/>
+        </svg>
+      </div>
       <div class="slide-inner">
-        <header class="section-head mono" data-reveal>
-          <span>03 / SKILLS</span><span>DRAG THE STICKERS · OR USE ARROW KEYS</span>
+        <header class="section-head mono">
+          <span>04 / SKILLS</span><span>DRAG THE STICKERS · OR USE ARROW KEYS</span>
         </header>
         <div class="skills-heading">
           <h2 class="section-title compact" id="skills-title">
             <span class="title-line"><span class="md-prefix">##</span> 正在装进</span>
             <span class="title-line">口袋里的<em>工具。</em></span>
           </h2>
-          <p data-reveal>从写下的第一行命令，到能部署的页面。<br>技能还在生长，练习留有记录。</p>
+          <div class="skills-aside">
+            <p class="statement">a pocket <em>(toolbox)</em></p>
+            <p>从写下的第一行命令，到能部署的页面。<br>技能还在生长，练习留有记录。</p>
+          </div>
         </div>
 
-        <div class="sticker-board" id="sticker-board" data-reveal aria-label="技能贴纸区域">
-          <button class="skill-sticker sticker-a" type="button" data-drag style="--left:3%;--top:12%;--r:-4deg">HTML / CSS / JS</button>
-          <button class="skill-sticker sticker-b" type="button" data-drag style="--left:34%;--top:5%;--r:3deg">Python</button>
-          <button class="skill-sticker sticker-c" type="button" data-drag style="--left:65%;--top:15%;--r:-2deg">Git</button>
-          <button class="skill-sticker sticker-d" type="button" data-drag style="--left:16%;--top:55%;--r:2deg">Markdown</button>
-          <button class="skill-sticker sticker-e" type="button" data-drag style="--left:47%;--top:51%;--r:-3deg">C 语言</button>
-          <button class="skill-sticker sticker-f" type="button" data-drag style="--left:72%;--top:57%;--r:4deg">Linux / Nginx</button>
+        <div class="sticker-board" id="sticker-board" aria-label="技能贴纸区域">
+          <button class="skill-sticker sticker-a" type="button" data-drag style="--left:3%;--top:13%;--r:-4deg">HTML / CSS / JS</button>
+          <button class="skill-sticker sticker-b" type="button" data-drag style="--left:34%;--top:6%;--r:3deg">Python</button>
+          <button class="skill-sticker sticker-c" type="button" data-drag style="--left:65%;--top:16%;--r:-2deg">Git</button>
+          <button class="skill-sticker sticker-d" type="button" data-drag style="--left:16%;--top:56%;--r:2deg">Markdown</button>
+          <button class="skill-sticker sticker-e" type="button" data-drag style="--left:47%;--top:52%;--r:-3deg">C 语言</button>
+          <button class="skill-sticker sticker-f" type="button" data-drag style="--left:72%;--top:58%;--r:4deg">Linux / Nginx</button>
           <span class="board-note mono" aria-hidden="true">PLAYGROUND<br>NOT A RATING SCALE</span>
         </div>
 
@@ -201,36 +276,49 @@
       </div>
     </section>
 
-    <section class="slide slide--projects" id="projects" data-title="项目" data-bg="#5d9dc5" aria-labelledby="projects-title">
+    <!-- 05 项目 -->
+    <section class="slide slide--projects" id="projects" data-title="项目" data-crumb="PROJECTS" data-bg="#5d9dc5" aria-labelledby="projects-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">05</span>
+        <span class="tape tape--projects"></span>
+        <svg class="prop prop--spark prop--spark-projects"><use href="#icon-spark"></use></svg>
+        <span class="prop prop--barcode prop--barcode-right"></span>
+      </div>
       <div class="slide-inner">
-        <header class="section-head mono" data-reveal>
-          <span>04 / SELECTED FILES</span><span>SMALL PROJECTS, REAL PROCESS</span>
+        <header class="section-head mono">
+          <span>05 / SELECTED FILES</span><span>SMALL PROJECTS, REAL PROCESS</span>
         </header>
         <div class="projects-heading">
           <h2 class="section-title compact" id="projects-title">
             <span class="title-line"><span class="md-prefix">##</span> 做一点，</span>
             <span class="title-line">再把它<em>做完。</em></span>
           </h2>
-          <p data-reveal>没有虚构的成果数字。这里只记录真正做过、正在做的东西。</p>
+          <div class="projects-aside">
+            <p class="statement">small &amp; <em>(real)</em> things</p>
+            <p>没有虚构的成果数字。这里只记录真正做过、正在做的东西。</p>
+          </div>
         </div>
 
         <div class="project-grid">
-          <article class="project-card project-card--paper" data-reveal>
-            <div class="project-top mono"><span>FILE 001</span><span>WEB / 2026</span></div>
+          <article class="project-card project-card--paper" data-tilt>
+            <span class="folder-tab mono">FILE 001</span>
+            <div class="project-top mono"><span>WEB / 2026</span><span>SELECTED</span></div>
             <h3>个人主页 /<br>简历网站</h3>
             <p>把学习过程做成一个能访问的页面，使用 Git 管理版本，并通过 Nginx 部署。</p>
             <ul class="tag-list mono" aria-label="项目技术"><li>HTML</li><li>CSS</li><li>GIT</li><li>NGINX</li></ul>
             <a class="project-link" href="https://github.com/MSJMchen/my-website" target="_blank" rel="noopener">查看 GitHub 仓库 <svg aria-hidden="true"><use href="#icon-diagonal"></use></svg></a>
           </article>
-          <article class="project-card project-card--yellow" data-reveal>
-            <div class="project-top mono"><span>FILE 002</span><span>C / PRACTICE</span></div>
+          <article class="project-card project-card--yellow" data-tilt>
+            <span class="folder-tab mono">FILE 002</span>
+            <div class="project-top mono"><span>C / PRACTICE</span><span>LEARNING</span></div>
             <h3>C 语言<br>课程练习</h3>
             <p>围绕课程内容练习 C 语言基础，把语法、输入输出与小型程序留在练习记录里。</p>
             <ul class="tag-list mono" aria-label="项目技术"><li>C</li><li>PRACTICE</li></ul>
             <span class="project-status mono">LEARNING LOG · IN PROGRESS</span>
           </article>
-          <article class="project-card project-card--mint" data-reveal>
-            <div class="project-top mono"><span>FILE 003</span><span>SETUP / TOOLS</span></div>
+          <article class="project-card project-card--mint" data-tilt>
+            <span class="folder-tab mono">FILE 003</span>
+            <div class="project-top mono"><span>SETUP / TOOLS</span><span>DONE</span></div>
             <h3>C 语言<br>开发环境搭建</h3>
             <p>从编译器、编辑器到命令行，把写代码之前需要的环境一步步搭起来。</p>
             <ul class="tag-list mono" aria-label="项目技术"><li>C</li><li>CLI</li><li>SETUP</li></ul>
@@ -240,25 +328,32 @@
       </div>
     </section>
 
-    <section class="slide slide--now" id="now" data-title="正在做的事" data-bg="#1c3d24" aria-labelledby="now-title">
+    <!-- 06 正在做的事 -->
+    <section class="slide slide--now" id="now" data-title="正在做的事" data-crumb="NOW" data-bg="#1c3d24" aria-labelledby="now-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">06</span>
+        <svg class="prop prop--steam"><use href="#icon-steam"></use></svg>
+      </div>
       <div class="slide-inner now-layout">
         <div class="now-copy">
-          <header class="section-head mono" data-reveal>
-            <span>05 / NOW</span><span>UPDATED · 2026</span>
+          <header class="section-head mono">
+            <span>06 / NOW</span><span>UPDATED · 2026</span>
           </header>
           <h2 class="section-title compact" id="now-title">
             <span class="title-line"><span class="md-prefix">##</span> 下一步，</span>
             <span class="title-line">把学到的东西<em>做成页面。</em></span>
           </h2>
-          <p class="now-intro" data-reveal>正在系统学习 Git 与 Python，同时向 Web 前端前进：HTML、CSS、JavaScript。目标不是收藏更多教程，而是把每次学习变成可以打开、可以使用、可以继续改进的作品。</p>
-          <ol class="next-list" data-reveal>
+          <p class="statement">next <em>(step)</em>, loading</p>
+          <p class="now-intro">正在系统学习 Git 与 Python，同时向 Web 前端前进：HTML、CSS、JavaScript。目标不是收藏更多教程，而是把每次学习变成可以打开、可以使用、可以继续改进的作品。</p>
+          <ol class="next-list">
             <li><span class="mono">01</span><strong>打牢基础</strong><p>命令行、Git、Python 与计算机基础。</p></li>
             <li><span class="mono">02</span><strong>进入前端</strong><p>HTML、CSS、JavaScript 与浏览器。</p></li>
             <li><span class="mono">03</span><strong>持续发布</strong><p>用项目留下真实、可验证的学习痕迹。</p></li>
           </ol>
         </div>
 
-        <div class="terminal-card" data-reveal aria-label="学习路径终端示意">
+        <div class="terminal-card" aria-label="学习路径终端示意">
+          <span class="tape tape--terminal"></span>
           <div class="terminal-bar mono"><span>FKW — PROGRESS.SH</span><span class="terminal-dots" aria-hidden="true">○ ○ ○</span></div>
           <div class="terminal-body mono">
             <p><span class="prompt">$</span> current_status</p>
@@ -267,15 +362,20 @@
             <p class="terminal-output accent-text">learn → build → publish → repeat<span class="caret" aria-hidden="true"></span></p>
           </div>
           <svg class="terminal-star breathe" aria-hidden="true"><use href="#icon-star"></use></svg>
-          <span class="tape tape--terminal" aria-hidden="true"></span>
         </div>
       </div>
     </section>
 
-    <section class="slide slide--contact" id="contact" data-title="联系" data-bg="#fc4109" aria-labelledby="contact-title">
+    <!-- 07 联系 -->
+    <section class="slide slide--contact" id="contact" data-title="联系" data-crumb="CONTACT" data-bg="#fc4109" aria-labelledby="contact-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">07</span>
+        <svg class="prop prop--starburst prop--starburst-contact"><use href="#icon-star"></use></svg>
+        <span class="prop prop--halftone prop--halftone-contact"></span>
+      </div>
       <div class="slide-inner contact-layout">
-        <header class="section-head mono" data-reveal>
-          <span>06 / CONTACT</span><span>A MESSAGE IS A GOOD START</span>
+        <header class="section-head mono">
+          <span>07 / CONTACT</span><span>A MESSAGE IS A GOOD START</span>
         </header>
         <div class="contact-main">
           <div class="contact-copy">
@@ -283,11 +383,12 @@
               <span class="title-line"><span class="md-prefix">##</span> 有想法？</span>
               <span class="title-line">一起做点<em>值得记住</em>的事。</span>
             </h2>
-            <p data-reveal>学习交流、项目建议，或者只是打个招呼。</p>
+            <p class="statement">say <em>(hello)</em></p>
+            <p class="contact-sub">学习交流、项目建议，或者只是打个招呼。</p>
           </div>
 
-          <div class="envelope" data-reveal>
-            <span class="tape tape--envelope" aria-hidden="true"></span>
+          <div class="envelope">
+            <span class="tape tape--envelope"></span>
             <div class="postmark mono" aria-hidden="true"><span>CHENGDU</span><strong>2026</strong><span>READY TO SEND</span></div>
             <p class="mono">EMAIL / CLICK TO COPY</p>
             <button class="email-copy" id="copy-email" type="button" data-email="fkw801701@outlook.com" aria-describedby="copy-hint">fkw801701@outlook.com</button>
@@ -296,18 +397,24 @@
           </div>
         </div>
 
-        <div class="contact-links" data-reveal>
+        <div class="contact-links">
           <a href="https://github.com/MSJMchen" target="_blank" rel="noopener"><span class="mono">GITHUB</span><strong>github.com/MSJMchen</strong><svg aria-hidden="true"><use href="#icon-diagonal"></use></svg></a>
           <a href="http://47.109.84.234/" target="_blank" rel="noopener"><span class="mono">CURRENT SITE</span><strong>47.109.84.234</strong><svg aria-hidden="true"><use href="#icon-diagonal"></use></svg></a>
         </div>
-        <span class="contact-outline parallax" data-speed="10" aria-hidden="true">HELLO</span>
+        <span class="contact-outline" aria-hidden="true">HELLO</span>
       </div>
     </section>
 
-    <section class="slide slide--index" id="index" data-title="索引" data-bg="#f4efe8" aria-labelledby="index-title">
+    <!-- 08 索引 -->
+    <section class="slide slide--index" id="index" data-title="索引" data-crumb="INDEX" data-bg="#f4efe8" aria-labelledby="index-title">
+      <div class="slide-props" aria-hidden="true">
+        <span class="ghost-folio">08</span>
+        <svg class="prop prop--clip"><use href="#icon-clip"></use></svg>
+        <svg class="prop prop--spark prop--spark-index"><use href="#icon-spark"></use></svg>
+      </div>
       <div class="slide-inner index-layout">
-        <header class="section-head mono" data-reveal>
-          <span>07 / INDEX</span><span>END OF FILE · START AGAIN ANYTIME</span>
+        <header class="section-head mono">
+          <span>08 / INDEX</span><span>END OF FILE · START AGAIN ANYTIME</span>
         </header>
         <h2 class="section-title compact" id="index-title">
           <span class="title-line"><span class="md-prefix">##</span> 这份简历的</span>
@@ -315,18 +422,18 @@
         </h2>
 
         <div class="index-grid">
-          <nav class="index-list" aria-label="完整分屏目录" data-reveal>
-            <a href="#cover" data-nav><span class="mono">00</span><strong>封面</strong><span>Cover</span></a>
-            <a href="#about" data-nav><span class="mono">01</span><strong>关于我</strong><span>About</span></a>
-            <a href="#education" data-nav><span class="mono">02</span><strong>教育经历</strong><span>Education</span></a>
-            <a href="#skills" data-nav><span class="mono">03</span><strong>技能</strong><span>Skills</span></a>
-            <a href="#projects" data-nav><span class="mono">04</span><strong>项目</strong><span>Projects</span></a>
-            <a href="#now" data-nav><span class="mono">05</span><strong>正在做的事</strong><span>Now</span></a>
-            <a href="#contact" data-nav><span class="mono">06</span><strong>联系</strong><span>Contact</span></a>
-            <a href="#index" data-nav><span class="mono">07</span><strong>索引</strong><span>Index</span></a>
+          <nav class="index-list" aria-label="完整分屏目录">
+            <a href="#cover" data-nav><span class="mono">01</span><strong>封面</strong><span>Cover</span></a>
+            <a href="#about" data-nav><span class="mono">02</span><strong>关于我</strong><span>About</span></a>
+            <a href="#education" data-nav><span class="mono">03</span><strong>教育经历</strong><span>Education</span></a>
+            <a href="#skills" data-nav><span class="mono">04</span><strong>技能</strong><span>Skills</span></a>
+            <a href="#projects" data-nav><span class="mono">05</span><strong>项目</strong><span>Projects</span></a>
+            <a href="#now" data-nav><span class="mono">06</span><strong>正在做的事</strong><span>Now</span></a>
+            <a href="#contact" data-nav><span class="mono">07</span><strong>联系</strong><span>Contact</span></a>
+            <a href="#index" data-nav><span class="mono">08</span><strong>索引</strong><span>Index</span></a>
           </nav>
 
-          <div class="raw-file" data-reveal>
+          <div class="raw-file">
             <div class="raw-head mono"><span>RESUME.MD</span><span>READ ONLY</span></div>
             <pre><code># 范铠闻
 
@@ -366,21 +473,22 @@ github.com/MSJMchen</code></pre>
       </header>
       <h2 id="panel-title"><span class="md-prefix">##</span> pick a <em>page.</em></h2>
       <nav class="panel-links" aria-label="快捷分屏目录">
-        <a href="#cover" data-nav><span>00</span>封面</a>
-        <a href="#about" data-nav><span>01</span>关于我</a>
-        <a href="#education" data-nav><span>02</span>教育经历</a>
-        <a href="#skills" data-nav><span>03</span>技能</a>
-        <a href="#projects" data-nav><span>04</span>项目</a>
-        <a href="#now" data-nav><span>05</span>正在做的事</a>
-        <a href="#contact" data-nav><span>06</span>联系</a>
-        <a href="#index" data-nav><span>07</span>索引与原稿</a>
+        <a href="#cover" data-nav><span>01</span>封面</a>
+        <a href="#about" data-nav><span>02</span>关于我</a>
+        <a href="#education" data-nav><span>03</span>教育经历</a>
+        <a href="#skills" data-nav><span>04</span>技能</a>
+        <a href="#projects" data-nav><span>05</span>项目</a>
+        <a href="#now" data-nav><span>06</span>正在做的事</a>
+        <a href="#contact" data-nav><span>07</span>联系</a>
+        <a href="#index" data-nav><span>08</span>索引与原稿</a>
       </nav>
       <p class="panel-foot mono">ESC TO CLOSE · ARROW KEYS TO EXPLORE</p>
     </div>
   </dialog>
 
+  <div class="wipe" id="wipe" aria-hidden="true"><span class="wipe-no" id="wipe-no">02</span></div>
   <div class="toast mono" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <div class="cursor-dot" aria-hidden="true"></div>
-  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"><span class="cursor-label" id="cursor-label"></span></div>
 </body>
 </html>
