@@ -145,6 +145,26 @@
     if (el) el.style.setProperty('--p', (local - 0.5).toFixed(3));
   };
 
+  /* ---------- 鼠标景深：各层按不同幅度随指针偏移 ---------- */
+  let mX = 0;
+  let mY = 0;
+  let mouseRaf = 0;
+  const paintMouse = () => {
+    mouseRaf = 0;
+    const el = scenes[Math.min(N - 1, Math.max(0, current))];
+    if (!el) return;
+    el.style.setProperty('--mx', mX.toFixed(3));
+    el.style.setProperty('--my', mY.toFixed(3));
+  };
+  if (!reduceMotion.matches) {
+    window.addEventListener('pointermove', (e) => {
+      mX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mY = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (mouseRaf) return;
+      mouseRaf = requestAnimationFrame(paintMouse);
+    }, { passive: true });
+  }
+
   /* ---------- 初始化 ---------- */
   const hashId = decodeURIComponent(location.hash.replace('#', ''));
   const startIndex = Math.max(0, scenes.findIndex((s) => s.id === hashId));

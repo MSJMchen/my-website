@@ -141,6 +141,8 @@ body {
 
 /* 拍立得：把实拍照片贴进场景 */
 .photo {
+  --rot: 0deg;
+  --pk: 20px;
   position: absolute;
   z-index: 2;
   margin: 0;
@@ -148,6 +150,7 @@ body {
   background: #fbfaf6;
   border-radius: 2px;
   box-shadow: 0 24px 46px rgba(0, 0, 0, .34);
+  transform: translate3d(calc(var(--mx, 0) * var(--pk)), calc(var(--my, 0) * var(--pk)), 0) rotate(var(--rot));
 }
 .photo img {
   display: block;
@@ -155,25 +158,39 @@ body {
   aspect-ratio: 1;
   object-fit: cover;
   object-position: 50% 42%;
+  animation: bob 7s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-5px) rotate(.45deg); }
 }
 .photo--a {
+  --rot: -4.5deg;
+  --pk: 28px;
   right: 6vw;
   bottom: calc(7vh + clamp(148px, 17vw, 232px) + 3vh);
   width: clamp(120px, 11vw, 152px);
-  transform: rotate(-4.5deg);
 }
 .photo--b {
+  --rot: 5deg;
+  --pk: 36px;
   right: 14.5vw;
   bottom: calc(7vh + clamp(148px, 17vw, 232px) + 7vh);
   width: clamp(112px, 10vw, 140px);
-  transform: rotate(5deg);
 }
-.photo--mag { right: 5vw; bottom: 12vh; width: clamp(120px, 12vw, 168px); transform: rotate(3.5deg); }
-.photo--sculpt { right: 6vw; bottom: 16vh; width: clamp(120px, 11vw, 158px); transform: rotate(-3deg); }
-.photo--tv { left: 5vw; bottom: 9vh; width: clamp(118px, 12vw, 172px); transform: rotate(-2.5deg); }
-.photo--phone { right: 6vw; bottom: 15vh; width: clamp(120px, 12vw, 172px); transform: rotate(3deg); }
+.photo--mag { --rot: 3.5deg; --pk: 30px; right: 5vw; bottom: 12vh; width: clamp(120px, 12vw, 168px); }
+.photo--sculpt { --rot: -3deg; --pk: 24px; right: 6vw; bottom: 16vh; width: clamp(120px, 11vw, 158px); }
+.photo--tv { --rot: -2.5deg; --pk: 22px; left: 5vw; bottom: 9vh; width: clamp(118px, 12vw, 172px); }
+.photo--phone { --rot: 3deg; --pk: 26px; right: 6vw; bottom: 15vh; width: clamp(120px, 12vw, 172px); }
 .photo--mag img, .photo--sculpt img { aspect-ratio: 3 / 4; }
 .photo--tv img, .photo--phone img { aspect-ratio: 3 / 4; object-position: 50% 38%; }
+
+.photo--a img { animation-duration: 7.4s; animation-delay: -1.2s; }
+.photo--b img { animation-duration: 8.6s; animation-delay: -3.1s; }
+.photo--tv img { animation-duration: 6.8s; animation-delay: -.6s; }
+.photo--phone img { animation-duration: 7.9s; animation-delay: -2.2s; }
+.photo--mag img { animation-duration: 8.2s; animation-delay: -4s; }
+.photo--sculpt img { animation-duration: 7.1s; animation-delay: -2.8s; }
 
 /* 实体贴纸稿：连着白纸一起摆进画面 */
 .sheet {
@@ -186,7 +203,8 @@ body {
   margin: 0;
   border-radius: 5px;
   overflow: hidden;
-  transform: rotate(-4.5deg) perspective(900px) rotateY(-9deg);
+  transform: translate3d(calc(var(--mx, 0) * 24px), calc(var(--my, 0) * 20px), 0)
+             rotate(-4.5deg) perspective(900px) rotateY(-9deg);
   box-shadow: 0 28px 54px rgba(0, 0, 0, .36);
   pointer-events: none;
 }
@@ -194,6 +212,7 @@ body {
 
 /* 兴趣标签 */
 .tag {
+  --rot: 0deg;
   position: absolute;
   padding: 5px 14px;
   border: 1px solid currentColor;
@@ -202,10 +221,15 @@ body {
   font-size: 10px;
   letter-spacing: .16em;
   opacity: .72;
+  animation: tagFloat 9s ease-in-out infinite;
 }
-.tag--1 { right: 7vw; top: 15%; transform: rotate(-6deg); }
-.tag--2 { right: 14vw; top: 23%; transform: rotate(4deg); }
-.tag--3 { right: 8.5vw; top: 31%; transform: rotate(-2deg); }
+.tag--1 { --rot: -6deg; right: 7vw; top: 15%; animation-duration: 8.4s; animation-delay: -1.2s; }
+.tag--2 { --rot: 4deg; right: 14vw; top: 23%; animation-duration: 9.6s; animation-delay: -3s; }
+.tag--3 { --rot: -2deg; right: 8.5vw; top: 31%; animation-duration: 7.8s; animation-delay: -5s; }
+@keyframes tagFloat {
+  0%, 100% { transform: translateY(0) rotate(var(--rot)); }
+  50%      { transform: translateY(-8px) rotate(var(--rot)); }
+}
 
 /* 装饰符号 */
 .deco {
@@ -406,11 +430,13 @@ body {
   to   { clip-path: circle(150% at 26% 32%); }
 }
 
-/* 滚动视差 + 透视相机：插画随滚动轻微俯仰，产生空间纵深 */
-.js .L { perspective: 2000px; perspective-origin: 50% 45%; }
+/* 滚动视差 + 透视相机 + 鼠标景深 */
+.js .L { --mx: 0; --my: 0; perspective: 2000px; perspective-origin: 50% 45%; }
 .js .L-art {
   transform-origin: 50% 58%;
-  transform: translateY(calc(var(--p, 0) * 18px)) rotateX(calc(var(--p, 0) * -2.2deg)) scale(1.05);
+  transform: translate3d(calc(var(--mx) * -16px), calc(var(--my) * -12px), 0)
+             translateY(calc(var(--p, 0) * 18px))
+             rotateX(calc(var(--p, 0) * -2.2deg)) scale(1.05);
 }
 .js .L-art img { transform: scale(1.01); }
 .js .L.is-enter .L-art img { animation: pushIn 1.05s cubic-bezier(.22, .61, .36, 1) both; }
@@ -418,8 +444,14 @@ body {
   from { transform: scale(1.11); }
   to   { transform: scale(1.01); }
 }
-.js .L-copy { transform: translateY(calc(var(--p, 0) * -22px)); }
-.js .L-ghost { transform: translateY(calc(var(--p, 0) * -44px)); }
+.js .L-copy {
+  transform: translate3d(calc(var(--mx) * 7px), calc(var(--my) * 5px), 0)
+             translateY(calc(var(--p, 0) * -22px));
+}
+.js .L-ghost {
+  transform: translate3d(calc(var(--mx) * 30px), calc(var(--my) * 22px), 0)
+             translateY(calc(var(--p, 0) * -44px));
+}
 
 /* 文字逐条上浮 */
 .js .L.is-on .L-copy > * { animation: rise .75s cubic-bezier(.2, .7, .2, 1) both; }
@@ -851,5 +883,5 @@ body {
   .ticker-run { animation: none; }
   .badge svg { animation: none; }
   .vinyl, .deco { animation: none; }
-  .idx-grid a { animation: none; }
+  .photo img, .tag, .idx-grid a { animation: none; }
 }
