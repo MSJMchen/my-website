@@ -175,6 +175,8 @@
     if (!panel || !indexBtn) return;
     panel.hidden = !open;
     indexBtn.setAttribute('aria-expanded', String(open));
+    indexBtn.textContent = open ? '×' : 'index';
+    if (open) panel.scrollTop = 0;
   };
 
   if (indexBtn) {
@@ -186,8 +188,14 @@
       const link = e.target.closest('a[data-go]');
       if (link) {
         e.preventDefault();
-        setPanel(false);
-        goTo(Number(link.dataset.go));
+        const idx = Number(link.dataset.go);
+        link.classList.add('is-picked');
+        window.setTimeout(() => {
+          link.classList.remove('is-picked');
+          setPanel(false);
+          window.scrollTo({ top: yFor(idx), behavior: 'auto' });
+          activate(idx, true);
+        }, 300);
         return;
       }
       if (e.target === panel) setPanel(false);
