@@ -108,9 +108,15 @@ body {
   color: var(--fg);
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 1.4px currentColor;
-  opacity: .14;
+  --go: .14;
+  opacity: var(--go);
+  animation: ghostPulse 13s ease-in-out infinite;
   pointer-events: none;
   user-select: none;
+}
+@keyframes ghostPulse {
+  0%, 100% { opacity: var(--go); }
+  50%      { opacity: calc(var(--go) * .6); }
 }
 
 /* ---------- 画面里的附加元素 ---------- */
@@ -188,18 +194,66 @@ body {
   --pk: 24px;
   position: absolute;
   z-index: 2;
-  height: auto;
+  display: block;
   pointer-events: none;
   filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .34));
   transform: translate3d(calc(var(--mx, 0) * var(--pk)), calc(var(--my, 0) * var(--pk)), 0) rotate(var(--rot));
 }
-.paste--phone { --rot: 3deg; --pk: 30px; right: 4.5vw; bottom: 11vh; width: clamp(150px, 15vw, 232px); }
-.paste--mag { --rot: 2.5deg; --pk: 26px; right: 5vw; bottom: 11vh; width: clamp(112px, 11vw, 152px); }
+.paste img { display: block; width: 100%; height: auto; }
 
-.photo--a img { animation-duration: 7.4s; animation-delay: -1.2s; }
-.photo--b img { animation-duration: 8.6s; animation-delay: -3.1s; }
-.photo--tv img { animation-duration: 6.8s; animation-delay: -.6s; }
-.photo--sculpt img { animation-duration: 7.1s; animation-delay: -2.8s; }
+/* 电话：间歇性像来电一样轻轻晃动 */
+.paste--phone { --rot: 3deg; --pk: 30px; right: 4.5vw; bottom: 11vh; width: clamp(150px, 15vw, 232px); }
+.paste--phone img { transform-origin: 50% 94%; animation: ringShake 9s ease-in-out infinite; }
+
+/* 杂志：一道反光每隔几秒扫过封面 */
+.paste--mag { --rot: 2.5deg; --pk: 26px; right: 5vw; bottom: 11vh; width: clamp(112px, 11vw, 152px); overflow: hidden; }
+.paste--mag::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -50%;
+  width: 32%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: skewX(-14deg);
+  animation: shine 8s ease-in-out infinite;
+}
+@keyframes shine {
+  0%, 58% { left: -50%; }
+  78%, 100% { left: 128%; }
+}
+@keyframes ringShake {
+  0%, 84%, 100% { transform: rotate(0deg); }
+  86% { transform: rotate(-2.2deg); }
+  88% { transform: rotate(2.2deg); }
+  90% { transform: rotate(-1.5deg); }
+  92% { transform: rotate(.9deg); }
+  94% { transform: rotate(0deg); }
+}
+
+.photo--a img { animation: driftX 9s ease-in-out infinite; }
+.photo--b img { animation: sway 11s ease-in-out infinite; }
+.photo--tv img { animation: bob 6.8s ease-in-out infinite, flicker 7.5s ease-in-out infinite; }
+.photo--sculpt img { animation: breathe 12s ease-in-out infinite; }
+
+@keyframes driftX {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(-8px); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50%      { transform: rotate(1.4deg); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.035); }
+}
+@keyframes flicker {
+  0%, 43%, 49%, 70%, 74%, 100% { opacity: 1; }
+  45% { opacity: .82; }
+  47% { opacity: .97; }
+  72% { opacity: .9; }
+}
 
 /* 实体贴纸稿：连着白纸一起摆进画面 */
 .sheet {
@@ -217,7 +271,11 @@ body {
   box-shadow: 0 28px 54px rgba(0, 0, 0, .36);
   pointer-events: none;
 }
-.sheet img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
+.sheet img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; animation: sheetFloat 10s ease-in-out infinite; }
+@keyframes sheetFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-6px) scale(1.012); }
+}
 
 /* 兴趣标签 */
 .tag {
@@ -252,6 +310,22 @@ body {
 @keyframes decoFloat {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50%      { transform: translateY(-9px) rotate(9deg); }
+}
+/* 不同符号用不同运动 */
+.deco[data-shape="star"] { animation-name: decoSpin; }
+.deco[data-shape="ring"] { animation-name: decoPulse; }
+.deco[data-shape="plus"] { animation-name: decoDrift; }
+@keyframes decoSpin {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50%      { transform: rotate(18deg) translateY(-7px); }
+}
+@keyframes decoPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.2); }
+}
+@keyframes decoDrift {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(7px, -9px); }
 }
 
 .L-copy {
@@ -848,7 +922,7 @@ body {
   .L-text, .L-aside { max-width: none; }
   .hud-nav .pill#watch { display: none; }
   .brand-name small { display: none; }
-  .L-ghost { font-size: clamp(120px, 34vw, 200px); opacity: .11; }
+  .L-ghost { font-size: clamp(120px, 34vw, 200px); --go: .11; }
   .extras--now { display: none; }
   .deco { display: none; }
   .vinyl { width: 118px; right: 6vw; bottom: 9vh; }
@@ -893,4 +967,5 @@ body {
   .badge svg { animation: none; }
   .vinyl, .deco { animation: none; }
   .photo img, .tag, .idx-grid a { animation: none; }
+  .paste img, .paste--mag::after, .sheet img, .L-ghost { animation: none; }
 }

@@ -52,6 +52,7 @@
     el.style.width = size + 'px';
     el.style.height = size + 'px';
     el.style.animationDelay = ((k % 5) * 0.8).toFixed(1) + 's';
+    el.dataset.shape = shape;
     el.innerHTML = SHAPES[shape];
     scenes[idx].appendChild(el);
   });
