@@ -178,18 +178,27 @@ body {
   bottom: calc(7vh + clamp(148px, 17vw, 232px) + 7vh);
   width: clamp(112px, 10vw, 140px);
 }
-.photo--mag { --rot: 3.5deg; --pk: 30px; right: 5vw; bottom: 12vh; width: clamp(120px, 12vw, 168px); }
 .photo--sculpt { --rot: -3deg; --pk: 24px; right: 6vw; bottom: 16vh; width: clamp(120px, 11vw, 158px); }
 .photo--tv { --rot: -2.5deg; --pk: 22px; left: 5vw; bottom: 9vh; width: clamp(118px, 12vw, 172px); }
-.photo--phone { --rot: 3deg; --pk: 26px; right: 6vw; bottom: 15vh; width: clamp(120px, 12vw, 172px); }
-.photo--mag img, .photo--sculpt img { aspect-ratio: 3 / 4; }
-.photo--tv img, .photo--phone img { aspect-ratio: 3 / 4; object-position: 50% 38%; }
+.photo--sculpt img, .photo--tv img { aspect-ratio: 3 / 4; object-position: 50% 38%; }
+
+/* 抠图对象：剪下来直接贴进画面，不带白边 */
+.paste {
+  --rot: 0deg;
+  --pk: 24px;
+  position: absolute;
+  z-index: 2;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .34));
+  transform: translate3d(calc(var(--mx, 0) * var(--pk)), calc(var(--my, 0) * var(--pk)), 0) rotate(var(--rot));
+}
+.paste--phone { --rot: 3deg; --pk: 30px; right: 4.5vw; bottom: 11vh; width: clamp(150px, 15vw, 232px); }
+.paste--mag { --rot: 2.5deg; --pk: 26px; right: 5vw; bottom: 11vh; width: clamp(112px, 11vw, 152px); }
 
 .photo--a img { animation-duration: 7.4s; animation-delay: -1.2s; }
 .photo--b img { animation-duration: 8.6s; animation-delay: -3.1s; }
 .photo--tv img { animation-duration: 6.8s; animation-delay: -.6s; }
-.photo--phone img { animation-duration: 7.9s; animation-delay: -2.2s; }
-.photo--mag img { animation-duration: 8.2s; animation-delay: -4s; }
 .photo--sculpt img { animation-duration: 7.1s; animation-delay: -2.8s; }
 
 /* 实体贴纸稿：连着白纸一起摆进画面 */
@@ -826,7 +835,7 @@ body {
   .L-row-v { grid-column: 1 / -1; grid-row: 2; }
   .ticker { display: none; }
   .album-stack { display: none; }
-  .sheet, .photo--sculpt, .photo--a, .photo--b, .photo--tv, .photo--phone { display: none; }
+  .sheet, .photo--sculpt, .photo--a, .photo--b, .photo--tv, .paste--phone { display: none; }
   .idx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
