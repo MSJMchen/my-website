@@ -13,7 +13,17 @@
   const scrollPill = document.getElementById('scroll-pill');
   const pillLabel = scrollPill ? scrollPill.querySelector('span') : null;
   const cursor = document.querySelector('.cursor');
+  const bar = document.querySelector('.progress-bar i');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // 每屏生成巨型描边章节数字，填补画面留白
+  scenes.forEach((s) => {
+    const ghost = document.createElement('span');
+    ghost.className = 'L-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.textContent = s.dataset.ch || '';
+    s.appendChild(ghost);
+  });
 
   let current = 0;
   let ticking = false;
@@ -61,6 +71,7 @@
     prev.classList.remove('is-on');
     prev.classList.add('is-prev');
     next.classList.remove('is-prev', 'is-enter');
+    next.dataset.wipe = String(i % 4); // 四种转场轮换
     void next.offsetWidth; // 重启入场动画
     next.classList.add('is-on');
     if (wipe) next.classList.add('is-enter');
@@ -80,12 +91,27 @@
     requestAnimationFrame(() => {
       ticking = false;
       activate(indexAt(), true);
+      paintProgress();
     });
   };
 
   const goTo = (i) => {
     const target = yFor(Math.min(N - 1, Math.max(0, i)));
     window.scrollTo({ top: target, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  };
+
+  /* ---------- 进度条与视差 ---------- */
+  const paintProgress = () => {
+    const max = maxScroll();
+    const prog = Math.min(1, Math.max(0, window.scrollY / max));
+
+    if (bar) bar.style.width = (prog * 100).toFixed(2) + '%';
+    if (reduceMotion.matches) return;
+
+    const band = prog * N;
+    const local = band - Math.floor(band);
+    const el = scenes[Math.min(N - 1, Math.floor(band))];
+    if (el) el.style.setProperty('--p', (local - 0.5).toFixed(3));
   };
 
   /* ---------- 初始化 ---------- */
@@ -95,9 +121,11 @@
   scenes.forEach((s, k) => s.classList.toggle('is-on', k === startIndex));
   current = startIndex;
   paintChrome(startIndex);
+  paintProgress();
 
   if (startIndex > 0) {
     window.scrollTo(0, yFor(startIndex));
+    paintProgress();
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -105,7 +133,10 @@
   let resizeRaf = 0;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(() => window.scrollTo(0, yFor(current)));
+    resizeRaf = requestAnimationFrame(() => {
+      window.scrollTo(0, yFor(current));
+      paintProgress();
+    });
   });
 
   /* ---------- 索引面板 ---------- */
