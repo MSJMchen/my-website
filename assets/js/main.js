@@ -25,6 +25,37 @@
     s.appendChild(ghost);
   });
 
+  // 装饰符号：每屏 1–2 个，位置错开，避免压住正文
+  const SHAPES = {
+    star: '<path d="M12 1.6 14.5 9.2 22 12 14.5 14.8 12 22.4 9.5 14.8 2 12 9.5 9.2Z"/>',
+    plus: '<path d="M12 3v18M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    ring: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+  };
+  const DECO = [
+    [0, 'star', 74, 22, 24], [0, 'ring', 48, 62, 32],
+    [1, 'plus', 78, 20, 22], [1, 'star', 52, 70, 18],
+    [2, 'ring', 78, 26, 28], [2, 'star', 50, 66, 16],
+    [3, 'star', 70, 30, 20], [3, 'ring', 50, 78, 26],
+    [4, 'plus', 78, 28, 18], [4, 'ring', 52, 72, 26],
+    [5, 'star', 76, 34, 18], [5, 'ring', 50, 22, 24],
+    [6, 'plus', 72, 38, 20],
+    [7, 'ring', 74, 24, 26], [7, 'star', 42, 74, 18]
+  ];
+
+  DECO.forEach(([idx, shape, x, y, size], k) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('viewBox', '0 0 24 24');
+    el.setAttribute('class', 'deco');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.animationDelay = ((k % 5) * 0.8).toFixed(1) + 's';
+    el.innerHTML = SHAPES[shape];
+    scenes[idx].appendChild(el);
+  });
+
   let current = 0;
   let ticking = false;
   let rafScroll = 0;
