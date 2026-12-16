@@ -121,45 +121,72 @@ body {
   pointer-events: none;
 }
 
-/* 会自己转的黑胶唱片 */
+/* 会自己转的实物黑胶（从实拍图里圆裁） */
 .vinyl {
   position: absolute;
   right: 5vw;
   bottom: 7vh;
   width: clamp(148px, 17vw, 232px);
-  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
   animation: spin 7.5s linear infinite;
   filter: drop-shadow(0 20px 36px rgba(0, 0, 0, .34));
 }
+.vinyl--photo {
+  background-image: url("../img/ref/vinyl-sos-table.jpg");
+  background-repeat: no-repeat;
+  background-size: 160% auto;
+  background-position: 77% 71%;
+}
 
-/* 两张专辑卡 */
-.album-stack {
+/* 拍立得：把实拍照片贴进场景 */
+.photo {
   position: absolute;
-  right: 4.5vw;
-  bottom: calc(7vh + clamp(148px, 17vw, 232px) + 3vh);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 9px;
+  margin: 0;
+  padding: 7px 7px 24px;
+  background: #fbfaf6;
+  border-radius: 2px;
+  box-shadow: 0 24px 46px rgba(0, 0, 0, .34);
 }
-.album {
-  width: clamp(136px, 12.4vw, 172px);
+.photo img {
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 3px;
-  padding: 13px;
-  border-radius: 5px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 14px 26px rgba(0, 0, 0, .32);
-  transform: rotate(-3.2deg);
+  object-fit: cover;
+  object-position: 50% 42%;
 }
-.album--b { transform: rotate(2.4deg); background: var(--accent); color: var(--paper); }
-.album b { font-size: clamp(12px, 1.1vw, 16px); line-height: 1.06; letter-spacing: -.02em; }
-.album span { font-family: var(--f-mono); font-size: 9px; letter-spacing: .08em; opacity: .72; }
-.album i { font-family: var(--f-mono); font-style: normal; font-size: 9px; opacity: .5; }
+.photo--a {
+  right: 6vw;
+  bottom: calc(7vh + clamp(148px, 17vw, 232px) + 3vh);
+  width: clamp(120px, 11vw, 152px);
+  transform: rotate(-4.5deg);
+}
+.photo--b {
+  right: 14.5vw;
+  bottom: calc(7vh + clamp(148px, 17vw, 232px) + 7vh);
+  width: clamp(112px, 10vw, 140px);
+  transform: rotate(5deg);
+}
+.photo--mag { right: 5vw; bottom: 12vh; width: clamp(120px, 12vw, 168px); transform: rotate(3.5deg); }
+.photo--sculpt { right: 6vw; bottom: 16vh; width: clamp(120px, 11vw, 158px); transform: rotate(-3deg); }
+.photo--mag img, .photo--sculpt img { aspect-ratio: 3 / 4; }
+
+/* 实体贴纸稿：连着白纸一起摆进画面 */
+.sheet {
+  position: absolute;
+  right: 4vw;
+  top: 13vh;
+  width: clamp(150px, 16vw, 246px);
+  aspect-ratio: 1280 / 2270;
+  z-index: 2;
+  margin: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  transform: rotate(-4.5deg) perspective(900px) rotateY(-9deg);
+  box-shadow: 0 28px 54px rgba(0, 0, 0, .36);
+  pointer-events: none;
+}
+.sheet img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; }
 
 /* 兴趣标签 */
 .tag {
@@ -698,6 +725,7 @@ body {
   .L-row-v { grid-column: 1 / -1; grid-row: 2; }
   .ticker { display: none; }
   .album-stack { display: none; }
+  .sheet, .photo--sculpt, .photo--a, .photo--b { display: none; }
 }
 
 @media (max-width: 760px) {
