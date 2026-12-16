@@ -748,6 +748,42 @@ body {
 .scroll-pill.is-last { background: var(--accent); }
 
 /* ---------- 索引面板 ---------- */
+/* ---------- 电话热区：靠近即来电 ---------- */
+.phone-hot {
+  position: absolute;
+  left: 57%;
+  top: 47%;
+  width: 24%;
+  aspect-ratio: 1;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.phone-hot i {
+  position: absolute;
+  inset: 12%;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.phone-hot:hover i { animation: ringPulse 1.6s ease-out infinite; }
+.phone-hot:hover i:nth-child(2) { animation-delay: .55s; }
+@keyframes ringPulse {
+  0%   { opacity: .7; transform: scale(.62); }
+  100% { opacity: 0;  transform: scale(1.5); }
+}
+/* 靠近时整幅画面像被来电震了一下 */
+.L:has(.phone-hot:hover) .L-art { animation: tinyRing .5s ease-in-out infinite; }
+@keyframes tinyRing {
+  0%, 100% { translate: 0 0; }
+  25%      { translate: -2px 0; }
+  75%      { translate: 2px 0; }
+}
+
 .index-panel {
   position: fixed;
   inset: 0;
@@ -982,7 +1018,7 @@ body {
   .L-row-v { grid-column: 1 / -1; grid-row: 2; }
   .ticker { display: none; }
   .album-stack { display: none; }
-  .sheet, .photo--sculpt, .photo--a, .photo--b, .photo--tv, .paste--phone { display: none; }
+  .sheet, .photo--sculpt, .photo--a, .photo--b, .photo--tv, .paste--phone, .phone-hot { display: none; }
   .idx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
