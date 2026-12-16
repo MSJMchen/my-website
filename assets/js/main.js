@@ -102,7 +102,7 @@
     prev.classList.remove('is-on');
     prev.classList.add('is-prev');
     next.classList.remove('is-prev', 'is-enter');
-    next.dataset.wipe = String(i % 4); // 四种转场轮换
+    next.dataset.wipe = String(i % 6); // 六种转场轮换
     void next.offsetWidth; // 重启入场动画
     next.classList.add('is-on');
     if (wipe) next.classList.add('is-enter');

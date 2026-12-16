@@ -74,6 +74,22 @@ body {
   color: var(--fg, var(--ink));
 }
 
+/* 摄影棚打光：左上高光营造光源，四周暗角收拢视线 */
+.L::before,
+.L::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.L::before {
+  background: radial-gradient(70% 56% at 24% 8%, rgba(255, 255, 255, .13), transparent 68%);
+}
+.L::after {
+  background: radial-gradient(128% 96% at 50% 42%, transparent 42%, rgba(0, 0, 0, .18) 100%);
+}
+
 .L-art { position: absolute; inset: 0; z-index: 0; }
 .L-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 
@@ -215,6 +231,7 @@ body {
   font-weight: 780;
   font-variation-settings: "opsz" 96, "wght" 780;
   text-wrap: balance;
+  text-shadow: 0 16px 38px rgba(0, 0, 0, .17);
 }
 .L-title--md { font-size: clamp(38px, 6.4vw, 94px); }
 
@@ -330,6 +347,8 @@ body {
 .js .L[data-wipe="1"].is-enter { animation-name: L-wipe-corner; }
 .js .L[data-wipe="2"].is-enter { animation-name: L-wipe-up; }
 .js .L[data-wipe="3"].is-enter { animation-name: L-wipe-right; }
+.js .L[data-wipe="4"].is-enter { animation-name: L-zoom; }
+.js .L[data-wipe="5"].is-enter { animation-name: L-iris; }
 
 @keyframes L-wipe {
   from { clip-path: circle(0% at 50% 50%); }
@@ -347,11 +366,27 @@ body {
   from { clip-path: inset(0 0 0 100%); }
   to   { clip-path: inset(0 0 0 0); }
 }
+@keyframes L-zoom {
+  from { clip-path: inset(0); opacity: 0; transform: scale(1.07); }
+  to   { clip-path: inset(0); opacity: 1; transform: scale(1); }
+}
+@keyframes L-iris {
+  from { clip-path: circle(0% at 26% 32%); }
+  to   { clip-path: circle(150% at 26% 32%); }
+}
 
-/* 滚动视差：插画与文字以不同速度位移 */
-.js .L-art { transform: translateY(calc(var(--p, 0) * 16px)); }
-.js .L-art img { transform: scale(1.08); transition: transform 2s cubic-bezier(.22, .61, .36, 1); }
-.js .L.is-on .L-art img { transform: scale(1.05); }
+/* 滚动视差 + 透视相机：插画随滚动轻微俯仰，产生空间纵深 */
+.js .L { perspective: 2000px; perspective-origin: 50% 45%; }
+.js .L-art {
+  transform-origin: 50% 58%;
+  transform: translateY(calc(var(--p, 0) * 18px)) rotateX(calc(var(--p, 0) * -2.2deg)) scale(1.05);
+}
+.js .L-art img { transform: scale(1.01); }
+.js .L.is-enter .L-art img { animation: pushIn 1.05s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes pushIn {
+  from { transform: scale(1.11); }
+  to   { transform: scale(1.01); }
+}
 .js .L-copy { transform: translateY(calc(var(--p, 0) * -22px)); }
 .js .L-ghost { transform: translateY(calc(var(--p, 0) * -44px)); }
 
@@ -705,7 +740,8 @@ body {
   }
   .js #stage, .is-loading #stage { clip-path: none !important; }
   .js .L-art img { transform: none; }
-  .js .L-art, .js .L-copy, .js .L-ghost { transform: none; }
+  .js .L-art, .js .L-copy, .js .L-ghost { transform: none; animation: none; }
+  .js .L { perspective: none; }
   .js .L.is-enter { animation: none; }
   .grain { animation: none; }
   .cursor { display: none; }
