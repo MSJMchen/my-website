@@ -142,6 +142,7 @@ body {
 /* 拍立得：把实拍照片贴进场景 */
 .photo {
   position: absolute;
+  z-index: 2;
   margin: 0;
   padding: 7px 7px 24px;
   background: #fbfaf6;
@@ -169,7 +170,10 @@ body {
 }
 .photo--mag { right: 5vw; bottom: 12vh; width: clamp(120px, 12vw, 168px); transform: rotate(3.5deg); }
 .photo--sculpt { right: 6vw; bottom: 16vh; width: clamp(120px, 11vw, 158px); transform: rotate(-3deg); }
+.photo--tv { left: 5vw; bottom: 9vh; width: clamp(118px, 12vw, 172px); transform: rotate(-2.5deg); }
+.photo--phone { right: 6vw; bottom: 15vh; width: clamp(120px, 12vw, 172px); transform: rotate(3deg); }
 .photo--mag img, .photo--sculpt img { aspect-ratio: 3 / 4; }
+.photo--tv img, .photo--phone img { aspect-ratio: 3 / 4; object-position: 50% 38%; }
 
 /* 实体贴纸稿：连着白纸一起摆进画面 */
 .sheet {
@@ -790,7 +794,7 @@ body {
   .L-row-v { grid-column: 1 / -1; grid-row: 2; }
   .ticker { display: none; }
   .album-stack { display: none; }
-  .sheet, .photo--sculpt, .photo--a, .photo--b { display: none; }
+  .sheet, .photo--sculpt, .photo--a, .photo--b, .photo--tv, .photo--phone { display: none; }
   .idx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
