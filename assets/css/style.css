@@ -137,6 +137,13 @@ body {
   border-radius: 50%;
   animation: spin 7.5s linear infinite;
   filter: drop-shadow(0 20px 36px rgba(0, 0, 0, .34));
+  pointer-events: auto;
+  transition: scale .3s, filter .3s;
+}
+.vinyl:hover {
+  scale: 1.07;
+  animation-duration: 1.5s;
+  filter: drop-shadow(0 28px 46px rgba(0, 0, 0, .46));
 }
 .vinyl--photo {
   background-image: url("../img/ref/vinyl-sos-table.jpg");
@@ -156,7 +163,25 @@ body {
   background: #fbfaf6;
   border-radius: 2px;
   box-shadow: 0 24px 46px rgba(0, 0, 0, .34);
+  pointer-events: auto;
   transform: translate3d(calc(var(--mx, 0) * var(--pk)), calc(var(--my, 0) * var(--pk)), 0) rotate(var(--rot));
+  transition: box-shadow .35s, scale .35s cubic-bezier(.22, .61, .36, 1), filter .35s;
+}
+/* 相纸颗粒 */
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23g)'/></svg>");
+}
+.photo:hover {
+  --rot: 0deg;
+  z-index: 4;
+  scale: 1.07;
+  box-shadow: 0 34px 62px rgba(0, 0, 0, .46);
 }
 .photo img {
   display: block;
@@ -168,7 +193,7 @@ body {
 }
 @keyframes bob {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-5px) rotate(.45deg); }
+  50%      { transform: translateY(-10px) rotate(.9deg); }
 }
 .photo--a {
   --rot: -4.5deg;
@@ -195,18 +220,30 @@ body {
   position: absolute;
   z-index: 2;
   display: block;
-  pointer-events: none;
+  pointer-events: auto;
   filter: drop-shadow(0 20px 26px rgba(0, 0, 0, .34));
   transform: translate3d(calc(var(--mx, 0) * var(--pk)), calc(var(--my, 0) * var(--pk)), 0) rotate(var(--rot));
+  transition: scale .35s cubic-bezier(.22, .61, .36, 1), filter .35s;
 }
 .paste img { display: block; width: 100%; height: auto; }
 
 /* 电话：间歇性像来电一样轻轻晃动 */
 .paste--phone { --rot: 3deg; --pk: 30px; right: 4.5vw; bottom: 11vh; width: clamp(150px, 15vw, 232px); }
 .paste--phone img { transform-origin: 50% 94%; animation: ringShake 9s ease-in-out infinite; }
+.paste--phone:hover {
+  --rot: 0deg;
+  scale: 1.12;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .45)) brightness(1.06) contrast(1.05);
+}
 
 /* 杂志：一道反光每隔几秒扫过封面 */
 .paste--mag { --rot: 2.5deg; --pk: 26px; right: 5vw; bottom: 11vh; width: clamp(112px, 11vw, 152px); overflow: hidden; }
+.paste--mag:hover {
+  --rot: 0deg;
+  scale: 1.12;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .45)) saturate(1.2);
+}
+.paste--mag:hover::after { animation-duration: 1.6s; }
 .paste--mag::after {
   content: "";
   position: absolute;
@@ -236,24 +273,47 @@ body {
 .photo--tv img { animation: bob 6.8s ease-in-out infinite, flicker 7.5s ease-in-out infinite; }
 .photo--sculpt img { animation: breathe 12s ease-in-out infinite; }
 
+/* 每张照片不同的显影风格 */
+.photo--a { filter: saturate(1.18) contrast(1.07); }
+.photo--b { filter: sepia(.3) contrast(1.08) saturate(1.05); }
+.photo--tv { filter: contrast(1.18) saturate(.86); }
+.photo--sculpt { filter: grayscale(.55) contrast(1.15); }
+
 @keyframes driftX {
   0%, 100% { transform: translateX(0); }
-  50%      { transform: translateX(-8px); }
+  50%      { transform: translateX(-16px); }
 }
 @keyframes sway {
-  0%, 100% { transform: rotate(-1.4deg); }
-  50%      { transform: rotate(1.4deg); }
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
 }
 @keyframes breathe {
   0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.035); }
+  50%      { transform: scale(1.06); }
 }
 @keyframes flicker {
   0%, 43%, 49%, 70%, 74%, 100% { opacity: 1; }
-  45% { opacity: .82; }
-  47% { opacity: .97; }
-  72% { opacity: .9; }
+  45% { opacity: .74; }
+  47% { opacity: .96; }
+  72% { opacity: .84; }
 }
+
+/* 入场：每个元素各走一套，动 translate/scale 独立属性，不干扰鼠标位移 */
+.js .L.is-enter .sheet { animation: inSlideRight .9s .05s backwards; }
+.js .L.is-enter .photo--a { animation: inDrop .85s .13s backwards; }
+.js .L.is-enter .photo--b { animation: inFromRight .85s .21s backwards; }
+.js .L.is-enter .photo--sculpt { animation: inRise .85s .11s backwards; }
+.js .L.is-enter .photo--tv { animation: inZoom .8s .25s backwards; }
+.js .L.is-enter .paste--phone { animation: inSwing .95s .17s backwards; }
+.js .L.is-enter .paste--mag { animation: inUnfold .8s .23s backwards; }
+
+@keyframes inDrop { from { translate: 0 -90px; opacity: 0; } }
+@keyframes inFromRight { from { translate: 120px 0; opacity: 0; } }
+@keyframes inRise { from { translate: 0 90px; opacity: 0; } }
+@keyframes inSlideRight { from { translate: 170px 0; opacity: 0; } }
+@keyframes inZoom { from { scale: .8; opacity: 0; } }
+@keyframes inSwing { from { translate: 80px 0; opacity: 0; } }
+@keyframes inUnfold { from { scale: .8 1.1; opacity: 0; } }
 
 /* 实体贴纸稿：连着白纸一起摆进画面 */
 .sheet {
@@ -269,12 +329,18 @@ body {
   transform: translate3d(calc(var(--mx, 0) * 24px), calc(var(--my, 0) * 20px), 0)
              rotate(-4.5deg) perspective(900px) rotateY(-9deg);
   box-shadow: 0 28px 54px rgba(0, 0, 0, .36);
-  pointer-events: none;
+  pointer-events: auto;
+  transition: box-shadow .4s, transform .5s cubic-bezier(.22, .61, .36, 1);
+}
+.sheet:hover {
+  transform: translate3d(calc(var(--mx, 0) * 24px), calc(var(--my, 0) * 20px), 0)
+             rotate(-1deg) perspective(900px) rotateY(-3deg);
+  box-shadow: 0 38px 68px rgba(0, 0, 0, .48);
 }
 .sheet img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; animation: sheetFloat 10s ease-in-out infinite; }
 @keyframes sheetFloat {
   0%, 100% { transform: translateY(0) scale(1); }
-  50%      { transform: translateY(-6px) scale(1.012); }
+  50%      { transform: translateY(-14px) scale(1.025); }
 }
 
 /* 兴趣标签 */
@@ -288,14 +354,21 @@ body {
   font-size: 10px;
   letter-spacing: .16em;
   opacity: .72;
+  pointer-events: auto;
   animation: tagFloat 9s ease-in-out infinite;
+  transition: background .25s, color .25s, opacity .25s;
+}
+.tag:hover {
+  background: var(--fg);
+  color: var(--wall, #fff);
+  opacity: 1;
 }
 .tag--1 { --rot: -6deg; right: 7vw; top: 15%; animation-duration: 8.4s; animation-delay: -1.2s; }
 .tag--2 { --rot: 4deg; right: 14vw; top: 23%; animation-duration: 9.6s; animation-delay: -3s; }
 .tag--3 { --rot: -2deg; right: 8.5vw; top: 31%; animation-duration: 7.8s; animation-delay: -5s; }
 @keyframes tagFloat {
   0%, 100% { transform: translateY(0) rotate(var(--rot)); }
-  50%      { transform: translateY(-8px) rotate(var(--rot)); }
+  50%      { transform: translateY(-14px) rotate(var(--rot)); }
 }
 
 /* 装饰符号 */
@@ -309,7 +382,7 @@ body {
 }
 @keyframes decoFloat {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-9px) rotate(9deg); }
+  50%      { transform: translateY(-15px) rotate(14deg); }
 }
 /* 不同符号用不同运动 */
 .deco[data-shape="star"] { animation-name: decoSpin; }
@@ -317,15 +390,15 @@ body {
 .deco[data-shape="plus"] { animation-name: decoDrift; }
 @keyframes decoSpin {
   0%, 100% { transform: rotate(0deg) translateY(0); }
-  50%      { transform: rotate(18deg) translateY(-7px); }
+  50%      { transform: rotate(26deg) translateY(-12px); }
 }
 @keyframes decoPulse {
   0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.2); }
+  50%      { transform: scale(1.32); }
 }
 @keyframes decoDrift {
   0%, 100% { transform: translate(0, 0); }
-  50%      { transform: translate(7px, -9px); }
+  50%      { transform: translate(13px, -15px); }
 }
 
 .L-copy {
@@ -517,7 +590,7 @@ body {
 .js .L { --mx: 0; --my: 0; perspective: 2000px; perspective-origin: 50% 45%; }
 .js .L-art {
   transform-origin: 50% 58%;
-  transform: translate3d(calc(var(--mx) * -16px), calc(var(--my) * -12px), 0)
+  transform: translate3d(calc(var(--mx) * -26px), calc(var(--my) * -20px), 0)
              translateY(calc(var(--p, 0) * 18px))
              rotateX(calc(var(--p, 0) * -2.2deg)) scale(1.05);
 }
@@ -528,11 +601,11 @@ body {
   to   { transform: scale(1.01); }
 }
 .js .L-copy {
-  transform: translate3d(calc(var(--mx) * 7px), calc(var(--my) * 5px), 0)
+  transform: translate3d(calc(var(--mx) * 11px), calc(var(--my) * 8px), 0)
              translateY(calc(var(--p, 0) * -22px));
 }
 .js .L-ghost {
-  transform: translate3d(calc(var(--mx) * 30px), calc(var(--my) * 22px), 0)
+  transform: translate3d(calc(var(--mx) * 46px), calc(var(--my) * 34px), 0)
              translateY(calc(var(--p, 0) * -44px));
 }
 
@@ -968,4 +1041,7 @@ body {
   .vinyl, .deco { animation: none; }
   .photo img, .tag, .idx-grid a { animation: none; }
   .paste img, .paste--mag::after, .sheet img, .L-ghost { animation: none; }
+  .js .L.is-enter .sheet,
+  .js .L.is-enter .photo,
+  .js .L.is-enter .paste { animation: none; }
 }
