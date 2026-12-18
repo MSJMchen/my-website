@@ -127,30 +127,23 @@ body {
   pointer-events: none;
 }
 
-/* 会自己转的实物黑胶（从实拍图里圆裁） */
-.vinyl {
+/* 三张唱片并排平放，留出间隙，不再叠成一摞 */
+.record-stack {
   position: absolute;
-  right: 5vw;
-  bottom: 7vh;
-  width: clamp(148px, 17vw, 232px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  animation: spin 7.5s linear infinite;
-  filter: drop-shadow(0 20px 36px rgba(0, 0, 0, .34));
-  pointer-events: auto;
-  transition: scale .3s, filter .3s;
+  right: 3.5vw;
+  bottom: 6vh;
+  width: clamp(260px, 30vw, 430px);
+  aspect-ratio: 3 / 1;
+  transform: translate3d(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 10px), 0);
 }
-.vinyl:hover {
-  scale: 1.07;
-  animation-duration: 1.5s;
-  filter: drop-shadow(0 28px 46px rgba(0, 0, 0, .46));
-}
-.vinyl--photo {
-  background-image: url("../img/ref/vinyl-sos-table.jpg");
-  background-repeat: no-repeat;
-  background-size: 160% auto;
-  background-position: 77% 71%;
-}
+.record { position: absolute; display: block; width: 30%; aspect-ratio: 1; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .32)); }
+.record img { display: block; width: 100%; height: 100%; object-fit: contain; will-change: transform; }
+.record--anthology { left: 0; bottom: 8%; }
+.record--anthology img { animation: fxSpin 36s linear infinite reverse; }
+.record--star { left: 35%; bottom: 0; }
+.record--star img { animation: fxSpin 30s linear infinite; }
+.record--sos { right: 0; bottom: 8%; }
+.record--sos img { animation: fxSpin 20s linear infinite; }
 
 /* 拍立得：把实拍照片贴进场景 */
 .photo {
@@ -238,6 +231,8 @@ body {
 
 /* 杂志：一道反光每隔几秒扫过封面 */
 .paste--mag { --rot: 2.5deg; --pk: 26px; right: 5vw; bottom: 11vh; width: clamp(112px, 11vw, 152px); overflow: hidden; }
+/* 新背景里唱机占了右下，杂志贴纸挪到左侧地面 */
+#now .paste--mag { right: auto; left: 5vw; bottom: 13vh; --rot: -5deg; }
 .paste--mag:hover {
   --rot: 0deg;
   scale: 1.12;
@@ -413,6 +408,7 @@ body {
 }
 
 /* 每屏文字色 */
+#intro   { --fg: #f4efe8; --wall: #0b1220; }
 #cover   { --fg: #f4efe8; --wall: #0b41c2; }
 #about   { --fg: #201e1f; --wall: #ffabc8; }
 #education { --fg: #201e1f; --wall: #f8d867; }
@@ -445,6 +441,116 @@ body {
   text-shadow: 0 16px 38px rgba(0, 0, 0, .17);
 }
 .L-title--md { font-size: clamp(38px, 6.4vw, 94px); }
+
+/* 封面：FKevin 作主标题，中文名压成一行对齐的小字 */
+.L-title--hero {
+  /* 让背景铺在字形范围上，高光与渐层才落在字母里 */
+  width: fit-content;
+  font-size: clamp(66px, 13.5vw, 214px);
+  /* 字重压下来、字距放开一点，粗黑体的紧绷感会松一些 */
+  font-weight: 640;
+  font-variation-settings: "opsz" 96, "wght" 640;
+  letter-spacing: -.032em;
+  transform-origin: 32% 62%;
+  /* 极轻的整体倾斜：和画面里歪着的照片、贴纸同一个语气，不再是一条死平的基线 */
+  transform: perspective(1100px)
+             rotateX(calc(var(--my, 0) * -1.6deg))
+             rotateY(calc(var(--mx, 0) * 2.2deg))
+             translate3d(calc(var(--mx, 0) * -6px), calc(var(--my, 0) * -5px), 0)
+             rotate(-1.2deg);
+  transition: transform .5s cubic-bezier(.22, .61, .36, 1);
+  will-change: transform;
+}
+/* 首字换成衬线斜体：一行里高一档、斜一点的 F，
+   和无衬线的 Kevin 撞出编辑排版的味道 */
+.L-title--hero .cap {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.07em;
+  letter-spacing: 0;
+  margin-right: .035em;
+}
+/* 碎石英字面：乳白半透的石头底 + 细颗粒 + 云母般的碎闪，
+   表面再扫一层随指针移动的柔光，整体像磨过的石英板 */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .L-title--hero {
+    background-image:
+      /* 1 指针带动的折射光带：暗边 → 暖光 → 白心 → 冷光 → 暗尾，
+         收窄成一条清晰的亮线，像光在厚晶体里被折了一次 */
+      linear-gradient(calc(100deg + var(--mx, 0) * 18deg),
+        rgba(255, 255, 255, 0) calc(11% + var(--mx, 0) * 17%),
+        rgba(96, 84, 66, .18) calc(19% + var(--mx, 0) * 17%),
+        rgba(255, 168, 86, .34) calc(25% + var(--mx, 0) * 17%),
+        rgba(255, 255, 255, .97) calc(30% + var(--mx, 0) * 17%),
+        rgba(122, 196, 255, .36) calc(35% + var(--mx, 0) * 17%),
+        rgba(56, 76, 104, .22) calc(40% + var(--mx, 0) * 17%),
+        rgba(255, 255, 255, 0) calc(49% + var(--mx, 0) * 17%)),
+      /* 2 碎晶：一片片棱角碎块，是「碎石英」的主要来源 */
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><g fill='%23ffffff' opacity='.27'><path d='M6 10 22 4 28 16 14 26Z'/><path d='M46 18 62 10 58 28Z'/><path d='M84 6 102 14 96 26 86 30Z'/><path d='M104 46 120 40 116 58Z'/><path d='M28 48 46 40 50 56 34 66Z'/><path d='M66 50 82 42 78 62Z'/><path d='M10 76 26 70 22 90Z'/><path d='M46 84 64 76 70 92 56 104Z'/><path d='M88 78 104 86 92 100Z'/><path d='M112 100 128 92 124 112Z'/><path d='M36 112 52 106 48 126Z'/><path d='M74 112 90 118 80 132Z'/></g><g fill='%23ffffff' opacity='.5'><path d='M40 6 50 2 48 14Z'/><path d='M92 34 102 30 100 42Z'/><path d='M18 60 28 56 26 68Z'/><path d='M56 96 66 92 64 104Z'/><path d='M118 66 128 62 126 74Z'/></g><g fill='%235a5040' opacity='.13'><path d='M22 34 38 30 34 48Z'/><path d='M60 66 76 62 72 80Z'/><path d='M98 62 114 68 104 80Z'/><path d='M14 106 30 100 26 118Z'/><path d='M70 100 86 106 76 118Z'/><path d='M106 20 122 26 112 38Z'/></g><g fill='%23ffffff' opacity='.7'><circle cx='34' cy='14' r='1'/><circle cx='70' cy='30' r='1'/><circle cx='16' cy='58' r='1'/><circle cx='52' cy='72' r='1'/><circle cx='100' cy='54' r='1'/><circle cx='88' cy='102' r='1'/><circle cx='38' cy='96' r='1'/><circle cx='116' cy='80' r='1'/><circle cx='12' cy='40' r='1'/><circle cx='78' cy='20' r='1'/></g></svg>"),
+      /* 3 内部折射重影：同一片晶体错位半格，随指针微微偏移，像隔着厚度看到的第二个像 */
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><g fill='%23ffffff' opacity='.27'><path d='M6 10 22 4 28 16 14 26Z'/><path d='M46 18 62 10 58 28Z'/><path d='M84 6 102 14 96 26 86 30Z'/><path d='M104 46 120 40 116 58Z'/><path d='M28 48 46 40 50 56 34 66Z'/><path d='M66 50 82 42 78 62Z'/><path d='M10 76 26 70 22 90Z'/><path d='M46 84 64 76 70 92 56 104Z'/><path d='M88 78 104 86 92 100Z'/><path d='M112 100 128 92 124 112Z'/><path d='M36 112 52 106 48 126Z'/><path d='M74 112 90 118 80 132Z'/></g><g fill='%23ffffff' opacity='.5'><path d='M40 6 50 2 48 14Z'/><path d='M92 34 102 30 100 42Z'/><path d='M18 60 28 56 26 68Z'/><path d='M56 96 66 92 64 104Z'/><path d='M118 66 128 62 126 74Z'/></g><g fill='%235a5040' opacity='.13'><path d='M22 34 38 30 34 48Z'/><path d='M60 66 76 62 72 80Z'/><path d='M98 62 114 68 104 80Z'/><path d='M14 106 30 100 26 118Z'/><path d='M70 100 86 106 76 118Z'/><path d='M106 20 122 26 112 38Z'/></g><g fill='%23ffffff' opacity='.7'><circle cx='34' cy='14' r='1'/><circle cx='70' cy='30' r='1'/><circle cx='16' cy='58' r='1'/><circle cx='52' cy='72' r='1'/><circle cx='100' cy='54' r='1'/><circle cx='88' cy='102' r='1'/><circle cx='38' cy='96' r='1'/><circle cx='116' cy='80' r='1'/><circle cx='12' cy='40' r='1'/><circle cx='78' cy='20' r='1'/></g></svg>"),
+      /* 4 云母碎闪：两层不同粒径、互相错位的亮点 */
+      radial-gradient(circle at 28% 32%, rgba(255, 255, 255, .85) 0 .8px, rgba(255, 255, 255, 0) 1.3px),
+      radial-gradient(circle at 66% 62%, rgba(255, 255, 255, .75) 0 1.1px, rgba(255, 255, 255, 0) 1.8px),
+      /* 4 云絮：大块的明暗不匀，随指针轻移，像石面反射换了角度 */
+      radial-gradient(64% 92% at calc(30% + var(--mx, 0) * 16%) calc(40% + var(--my, 0) * 14%),
+        rgba(255, 253, 246, .55) 0%, rgba(255, 253, 246, 0) 72%),
+      radial-gradient(56% 88% at calc(76% - var(--mx, 0) * 14%) calc(66% - var(--my, 0) * 12%),
+        rgba(150, 138, 118, .26) 0%, rgba(150, 138, 118, 0) 70%),
+      /* 5 细颗粒：石英的砂砾感 */
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150'><filter id='q'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='1.9' intercept='-.45'/><feFuncG type='linear' slope='1.9' intercept='-.45'/><feFuncB type='linear' slope='1.9' intercept='-.45'/></feComponentTransfer></filter><rect width='150' height='150' filter='url(%23q)'/></svg>"),
+      /* 7 本体：半透的乳白石英，能隐约透出后面的墙面 */
+      linear-gradient(174deg,
+        rgba(253, 250, 243, .93) 0%, rgba(243, 236, 221, .89) 32%,
+        rgba(226, 216, 198, .86) 56%, rgba(247, 241, 229, .91) 72%,
+        rgba(216, 206, 188, .87) 100%);
+    background-size: 100% 100%, .54em .54em, .74em .74em,
+                     37px 37px, 53px 53px,
+                     100% 100%, 100% 100%, 120px 120px, 100% 100%;
+    background-position: 0 0, 0 0, calc(var(--mx, 0) * 15px) calc(var(--my, 0) * 12px),
+                         0 0, 19px 27px,
+                         0 0, 0 0, 0 0, 0 0;
+    background-blend-mode: normal, normal, overlay,
+                           normal, normal,
+                           soft-light, soft-light, soft-light, normal;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* 厚度与投影用 drop-shadow：text-shadow 会盖在裁切后的字面上把质感压灰。
+       每一层都带一点模糊，边缘就不会像挤出成型的塑料那样硬 */
+    filter:
+      drop-shadow(-.005em -.005em 0 rgba(255, 255, 255, .2))
+      drop-shadow(.008em .010em .006em rgba(24, 22, 20, .26))
+      drop-shadow(.018em .022em .020em rgba(24, 22, 20, .15))
+      drop-shadow(0 .055em .12em rgba(0, 0, 0, .40))
+      /* 边缘色散：红与青各偏一像素，像隔着厚晶体看到的彩边 */
+      drop-shadow(.019em 0 0 rgba(255, 76, 48, .30))
+      drop-shadow(-.019em 0 0 rgba(48, 158, 255, .28));
+  }
+  .L-title--hero .dot {
+    -webkit-text-fill-color: var(--accent);
+    color: var(--accent);
+    filter: drop-shadow(.02em .02em 0 rgba(140, 32, 6, .5));
+  }
+}
+.L-name {
+  display: flex;
+  align-items: center;
+  gap: .9em;
+  margin-top: -.12em;
+  font-family: var(--f-mono);
+  font-size: clamp(12px, 1.02vw, 15px);
+  letter-spacing: .42em;
+  opacity: .82;
+}
+.L-name::after {
+  content: "";
+  width: clamp(36px, 5vw, 72px);
+  height: 1px;
+  background: currentColor;
+  opacity: .42;
+}
 
 .dot { color: var(--accent); }
 
@@ -616,12 +722,13 @@ body {
 .js .L.is-on .L-copy > *:nth-child(4) { animation-delay: .21s; }
 .js .L.is-on .L-copy > *:nth-child(5) { animation-delay: .28s; }
 
+/* 用独立的 translate 属性，避免 fill 状态把标题的鼠标转向 transform 覆盖成 none */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: 0; translate: 0 18px; }
+  to   { opacity: 1; translate: 0 0; }
 }
 
-.js #scroll-track { height: 800vh; }
+.js #scroll-track { height: 900vh; }
 
 /* ---------- 固定 HUD ---------- */
 .hud {
@@ -751,9 +858,9 @@ body {
 /* ---------- 电话热区：靠近即来电 ---------- */
 .phone-hot {
   position: absolute;
-  left: 57%;
-  top: 47%;
-  width: 24%;
+  left: 76%;
+  top: 57%;
+  width: 15%;
   aspect-ratio: 1;
   z-index: 2;
   padding: 0;
@@ -1011,6 +1118,473 @@ body {
 .cursor.is-hot { width: 34px; height: 34px; background: transparent; border: 2px solid var(--accent); }
 @media (hover: hover) and (pointer: fine) { .cursor { opacity: 1; } }
 
+/* ---------- 背景道具动效 ---------- */
+/* .fx 按底图比例铺满（--iw/--ih 由 JS 按 object-fit:cover 计算），内部用图像坐标百分比定位 */
+.fx {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--iw, 100%);
+  height: var(--ih, 100%);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+}
+html:not(.js) .fx { display: none; }
+.fx img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+
+/* 通用道具窗口：按图像百分比框出一块区域，区域内底图做极轻微动作
+   --x/--y/--w/--h 为图像坐标百分比；--ox/--oy 为支点（默认底部居中） */
+.fx-part {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    var(--y) calc(100% - var(--x) - var(--w)) calc(100% - var(--y) - var(--h)) var(--x)
+  );
+}
+.fx-part > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform-origin: var(--ox, 50%) var(--oy, 100%);
+  animation-delay: var(--dly, 0s);
+  will-change: transform;
+}
+.fx-part--sway > img    { animation: fxSway 13s ease-in-out var(--dly, 0s) infinite; }
+.fx-part--breathe > img { animation: fxBreathe 11s ease-in-out var(--dly, 0s) infinite; }
+.fx-part--bob > img     { animation: fxBob 9.5s ease-in-out var(--dly, 0s) infinite; }
+.fx-part--row > img     { animation: fxRow 15s ease-in-out var(--dly, 0s) infinite; }
+.fx-part--ring > img    { animation: fxRing 9s ease-in-out var(--dly, 0s) infinite; }
+
+/* 把角色卡贴进原有拍立得，而不是另加一张悬浮照片 */
+.fx-snapshot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  padding: 3px 3px 10px;
+  background: #fbfaf6;
+  box-shadow: 0 7px 14px rgba(0, 0, 0, .2);
+  transform: rotate(var(--rot));
+  transform-origin: 50% 0;
+  animation: fxSnapshot 15s ease-in-out infinite;
+}
+.fx-snapshot img { object-fit: cover; }
+
+/* 扫光：一道很轻的反光缓慢掠过物件（纸面 / 镜片 / 木面），边缘做羽化避免看见方块 */
+.fx-glow {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  opacity: .6;
+  -webkit-mask-image: radial-gradient(closest-side ellipse at 50% 50%, #000 0 42%, transparent 100%);
+  mask-image: radial-gradient(closest-side ellipse at 50% 50%, #000 0 42%, transparent 100%);
+}
+.fx-glow::after {
+  content: "";
+  position: absolute;
+  inset: -60% -70%;
+  background: linear-gradient(var(--ang, 108deg),
+    transparent 38%, rgba(255, 255, 255, .6) 50%, transparent 62%);
+  animation: fxGlowSweep var(--dur, 9s) ease-in-out var(--dly, 0s) infinite;
+}
+
+/* 黑胶：叠一层旋转的纹路与高光，只加亮不遮挡底图 */
+.fx-disc {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 50%;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: .62;
+}
+
+/* 纯测量锚点：标出照片里唱机唱片的中心与尺寸，供开场唱片落位计算用，本身不可见 */
+.fx-platter {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.fx-disc i {
+  position: absolute;
+  inset: -14%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,
+      rgba(255, 255, 255, .05) 0 .45%,
+      rgba(255, 255, 255, 0) .45% 1.7%),
+    conic-gradient(from 0deg,
+      rgba(255, 255, 255, 0) 0 7%,
+      rgba(255, 255, 255, .34) 12%,
+      rgba(255, 255, 255, 0) 20% 46%,
+      rgba(255, 255, 255, .24) 54%,
+      rgba(255, 255, 255, 0) 62% 100%);
+  animation: fxSpin 3.6s linear infinite;
+}
+
+/* 正对镜头的黑胶（skills）：整块底图在圆形窗口里真实旋转，标签跟着转 */
+.fx-spin {
+  position: absolute;
+  inset: 0;
+  clip-path: ellipse(var(--rx) var(--ry) at var(--cx) var(--cy));
+  overflow: hidden;
+}
+.fx-spin img {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--cx) var(--cy);
+  will-change: transform;
+  animation: fxSpin 4.2s linear infinite;
+}
+
+/* 电视：真实剧照轮播 + 扫描线 + 偶发换台闪烁 */
+.fx-tv {
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 10% / 8%;
+  overflow: hidden;
+  opacity: .9;
+  background: #05070a;
+}
+.fx-tv > i { position: absolute; inset: 0; display: block; }
+.fx-tv__shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: saturate(.78) contrast(1.08) brightness(.82);
+  animation: fxTvChannel 18s ease-in-out var(--dly, 0s) infinite;
+  will-change: opacity, transform;
+}
+.fx-tv__scan {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, .48) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .42) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, .62);
+  animation: fxTvScan 2.4s linear infinite;
+}
+.fx-tv__flash {
+  z-index: 3;
+  background: #e8f2ff;
+  opacity: 0;
+  animation: fxTvSwitch 11s steps(1) infinite;
+}
+
+/* 雕塑：柔边遮罩内的像在缓慢“转头/换面”，并有一道扫光 */
+.fx-bust {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(var(--rx, 5%) var(--ry, 8%) at var(--cx, 50%) var(--cy, 60%), #000 0 62%, transparent 100%);
+  mask-image: radial-gradient(var(--rx, 5%) var(--ry, 8%) at var(--cx, 50%) var(--cy, 60%), #000 0 62%, transparent 100%);
+}
+.fx-bust__rot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: var(--cx, 50%) var(--cy, 60%);
+  animation: fxBust 18s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+.fx-bust__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(104deg,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, .38) 50%,
+    rgba(255, 255, 255, 0) 60%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  animation: fxBustShine 9s ease-in-out infinite;
+}
+
+@keyframes fxSpin { to { transform: rotate(360deg); } }
+@keyframes fxTvChannel {
+  0%, 44%   { opacity: 1; transform: scale(1.025); }
+  50%, 94%  { opacity: 0; transform: scale(1.075); }
+  100%      { opacity: 1; transform: scale(1.025); }
+}
+@keyframes fxSnapshot {
+  0%, 100% { transform: rotate(calc(var(--rot) - .55deg)); }
+  50%      { transform: rotate(calc(var(--rot) + .55deg)); }
+}
+@keyframes fxTvScan {
+  from { background-position: 0 0; }
+  to   { background-position: 0 12px; }
+}
+@keyframes fxTvSwitch {
+  0%, 90%  { opacity: 0; }
+  91%      { opacity: .5; }
+  93%      { opacity: 0; }
+  94%      { opacity: .32; }
+  95%, 100%{ opacity: 0; }
+}
+@keyframes fxBust {
+  0%, 28%   { transform: none; }
+  40%, 56%  { transform: rotate(-.7deg) scale(1.012); }
+  68%, 84%  { transform: rotate(.55deg) scale(1.02); }
+  94%, 100% { transform: none; }
+}
+@keyframes fxBustShine {
+  0%, 30%   { opacity: 0; transform: translateX(-18%); }
+  45%       { opacity: 1; transform: translateX(0); }
+  62%, 100% { opacity: 0; transform: translateX(18%); }
+}
+
+/* 轻动作：全部幅度很小，像空气与光在动，而不是物件在跳 */
+@keyframes fxSway {
+  0%, 100% { transform: rotate(-.45deg); }
+  50%      { transform: rotate(.45deg); }
+}
+@keyframes fxBreathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.014); }
+}
+@keyframes fxBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-.45%); }
+}
+@keyframes fxRow {
+  0%, 100% { transform: rotate(-.85deg); }
+  50%      { transform: rotate(.85deg); }
+}
+@keyframes fxRing {
+  0%, 84%, 100% { transform: rotate(0deg); }
+  86%           { transform: rotate(-1.5deg); }
+  88%           { transform: rotate(1.3deg); }
+  90%           { transform: rotate(-.8deg); }
+  92%           { transform: rotate(.4deg); }
+  94%           { transform: rotate(0deg); }
+}
+@keyframes fxGlowSweep {
+  0%, 34%   { transform: translateX(-78%); opacity: 0; }
+  48%       { opacity: 1; }
+  78%, 100% { transform: translateX(78%); opacity: 0; }
+}
+
+/* ---------- 00 开场：镜头贴着转动的黑胶 ---------- */
+.L--intro { background: #08101c; }
+/* 背景是封面那张照片的虚焦版本，镜头拉远后正好接上清晰的那一张 */
+.L--intro .L-art img {
+  filter: blur(28px) saturate(.9) brightness(.44);
+  transform: scale(1.18);
+}
+.js .L--intro.is-enter .L-art img { animation: none; }
+.L--intro .L-ghost { display: none; }
+
+/* 压暗四周，让唱片成为画面里唯一亮的东西 */
+.intro-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 50% at 80% 76%, rgba(255, 190, 126, .18), transparent 62%),
+    radial-gradient(124% 104% at 46% 40%, transparent 30%, rgba(3, 7, 14, .74) 100%);
+}
+
+/* 唱片：直径远大于画面，只露出右下这一块，像镜头贴得太近 */
+.intro-disc {
+  position: absolute;
+  right: -21vmin;
+  bottom: -27vmin;
+  z-index: 2;
+  width: clamp(380px, 124vmin, 1680px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  /* 落点 = 名字页唱机上那张唱片：位置与大小都按视口实测换算成自身尺寸的百分比（JS 会覆盖） */
+  --land-x: -28.33%;
+  --land-y: 7.12%;
+  --land-sx: .2507;
+  --land-sy: .0839;
+  transform: translate3d(calc(var(--mx, 0) * 34px), calc(var(--my, 0) * 26px), 0)
+             scale(calc(1 + var(--p, 0) * .07));
+}
+.intro-disc__spin {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,
+      rgba(255, 255, 255, .055) 0 1px, rgba(255, 255, 255, 0) 1px 5px),
+    repeating-radial-gradient(circle at 50% 50%,
+      rgba(0, 0, 0, .5) 0 2px, rgba(0, 0, 0, 0) 2px 11px),
+    radial-gradient(circle at 50% 50%, #2b2931 0%, #131218 44%, #0a0a0e 76%, #211f27 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(206, 226, 255, .17),
+              inset 0 0 140px rgba(0, 0, 0, .5);
+  animation: spin 5.5s linear infinite;
+}
+/* 中心标签：整块跟着盘面转，转速一眼就看得出来 */
+.intro-disc__label {
+  position: absolute;
+  inset: 33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 28%, rgba(255, 255, 255, .22), transparent 58%),
+    radial-gradient(circle at 50% 50%, #3a5c8e 0%, #2d4a74 58%, #1e3252 100%);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .5), inset 0 0 44px rgba(6, 14, 26, .45);
+  color: #e8eff9;
+  font-family: var(--f-mono);
+  font-size: clamp(10px, 1.3vmin, 17px);
+  line-height: 1.5;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.intro-disc__lbl { opacity: .86; }
+.intro-disc__rpm {
+  font-family: var(--f-display);
+  font-size: 2.7em;
+  font-weight: 700;
+  font-variation-settings: "opsz" 96, "wght" 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.intro-disc__side { opacity: .7; font-size: .92em; }
+
+/* 固定不动的高光，像头顶那盏灯；盘面在它下面转 */
+.intro-disc__gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    conic-gradient(from 214deg at 50% 50%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, .16) 22deg,
+      rgba(255, 255, 255, 0) 58deg,
+      rgba(255, 255, 255, 0) 150deg,
+      rgba(255, 255, 255, .12) 188deg,
+      rgba(255, 255, 255, 0) 224deg),
+    radial-gradient(72% 72% at 32% 24%, rgba(206, 226, 255, .14), transparent 64%);
+}
+
+.L-copy--intro { gap: clamp(8px, 1.2vh, 16px); }
+.intro-kicker {
+  font-size: clamp(30px, 4.2vw, 66px);
+  font-weight: 620;
+  font-variation-settings: "opsz" 96, "wght" 620;
+  line-height: 1;
+  letter-spacing: -.03em;
+  opacity: .95;
+}
+
+/* 唱片从画面外推近 */
+.js .L--intro.is-on .intro-disc { animation: discIn 1.4s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes discIn {
+  from { opacity: 0; scale: .8; translate: 90px 70px; }
+}
+
+/* 离开开场：唱片一边转一边飞回唱机，落在盘面上（落点 = 名字页唱机唱片的位置） */
+.js .L--intro.is-prev { z-index: 11; background: transparent; }
+.js .L--intro.is-prev::before,
+.js .L--intro.is-prev::after,
+.js .L--intro.is-prev .L-art { animation: introVeilAway .75s ease both; }
+@keyframes introVeilAway { to { opacity: 0; } }
+.js .L--intro.is-prev .intro-disc { animation: discToPlatter 1.9s cubic-bezier(.46, 0, .3, 1) both; }
+/* 一路飞到唱盘上，代价是缩到唱片大小；落位后慢慢暗下去，和照片里的唱片溶于一体 */
+@keyframes discToPlatter {
+  0%   { opacity: 1; filter: brightness(1); scale: 1; translate: 0 0; }
+  82%  { opacity: 1; filter: brightness(1);
+         scale: var(--land-sx) var(--land-sy);
+         translate: var(--land-x) var(--land-y); }
+  86%  { opacity: 1; filter: brightness(1);
+         animation-timing-function: cubic-bezier(.34, .5, .4, 1);
+         scale: var(--land-sx) var(--land-sy);
+         translate: var(--land-x) var(--land-y); }
+  100% { opacity: 0; filter: brightness(.55);
+         scale: var(--land-sx) var(--land-sy);
+         translate: var(--land-x) var(--land-y); }
+}
+.js .L--intro.is-prev .L-copy { animation: introCopyAway .34s ease both; }
+@keyframes introCopyAway {
+  to { opacity: 0; translate: 0 -18px; }
+}
+
+/* 开场 → 封面：一支镜头。画面以唱机为中心先对焦，再慢慢退成全景 */
+.js .L.is-enter.is-cam { animation: camReveal .8s ease both; }
+@keyframes camReveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.js .L.is-enter.is-cam .L-art { animation: camDolly 1.9s cubic-bezier(.4, 0, .25, 1) both; }
+@keyframes camDolly {
+  0%   { transform: translate3d(var(--cam-x, -9px), var(--cam-y, -61px), 0) scale(1.5); filter: blur(11px); }
+  34%  { filter: blur(5px); }
+  100% { transform: translate3d(0, 0, 0) scale(1.05); filter: blur(0); }
+}
+.js .L.is-enter.is-cam .L-art img { animation: none; }
+/* 文字等唱片飞过去、镜头退到全景再浮现 */
+.js .L.is-enter.is-cam .L-copy { animation: camCopy 1s 1.05s ease both; }
+@keyframes camCopy {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 名字页 → 开场：同一支镜头倒放。镜头重新推近唱盘，唱片从盘面上长出来飞回原位 */
+.js .L.is-prev.is-cam .L-art { animation: camDollyIn 1.9s cubic-bezier(.4, 0, .25, 1) both; }
+@keyframes camDollyIn {
+  0%   { transform: translate3d(0, 0, 0) scale(1.05); filter: blur(0); }
+  100% { transform: translate3d(var(--cam-x, -9px), var(--cam-y, -61px), 0) scale(1.5); filter: blur(11px); }
+}
+.js .L.is-prev.is-cam .L-art img { animation: none; }
+.js .L.is-prev.is-cam .L-copy,
+.js .L.is-prev.is-cam .sheet { animation: camCopyOut .45s ease both; }
+@keyframes camCopyOut { to { opacity: 0; } }
+
+/* 开场反向入场：不用擦除，墙与虚化图淡进来，唱片从唱盘长出来 */
+.js .L--intro.is-on.is-cam-in {
+  background-color: #08101c;
+  animation: introWallIn .9s ease both;
+}
+@keyframes introWallIn {
+  from { background-color: rgba(8, 16, 28, 0); }
+  to   { background-color: rgba(8, 16, 28, 1); }
+}
+.js .L--intro.is-on.is-cam-in .L-art { animation: introVeilIn .9s ease both; }
+@keyframes introVeilIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.js .L--intro.is-on.is-cam-in .intro-disc { animation: discFromPlatter 1.9s cubic-bezier(.4, .1, .3, 1) both; }
+@keyframes discFromPlatter {
+  0%   { opacity: 0; filter: brightness(.55);
+         scale: var(--land-sx) var(--land-sy);
+         translate: var(--land-x) var(--land-y); }
+  14%  { opacity: 1; filter: brightness(1);
+         scale: var(--land-sx) var(--land-sy);
+         translate: var(--land-x) var(--land-y); }
+  22%  { opacity: 1; filter: brightness(1);
+         animation-timing-function: cubic-bezier(.55, 0, .4, 1);
+         scale: var(--land-sx) var(--land-sy);
+         translate: var(--land-x) var(--land-y); }
+  100% { opacity: 1; filter: brightness(1); scale: 1; translate: 0 0; }
+}
+
 /* ---------- 平板与手机 ---------- */
 @media (max-width: 900px) {
   .L-copy { padding-top: clamp(96px, 20vh, 180px); }
@@ -1028,17 +1602,26 @@ body {
   .L-copy { padding-top: clamp(92px, 24vh, 200px); gap: 10px; }
   .L-title { font-size: clamp(46px, 13.5vw, 76px); }
   .L-title--md { font-size: clamp(34px, 9.4vw, 54px); }
+  .L-title--hero { font-size: clamp(52px, 15vw, 84px); }
+  .L-name { font-size: 11px; letter-spacing: .3em; }
   .L-text, .L-aside { max-width: none; }
   .hud-nav .pill#watch { display: none; }
   .brand-name small { display: none; }
   .L-ghost { font-size: clamp(120px, 34vw, 200px); --go: .11; }
   .extras--now { display: none; }
   .deco { display: none; }
-  .vinyl { width: 118px; right: 6vw; bottom: 9vh; }
+  .record-stack { width: 132px; right: 6vw; bottom: 8vh; aspect-ratio: 1; }
+  .record--anthology, .record--star { display: none; }
+  .record--sos { inset: 0; width: 100%; }
 
   .idx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .idx-head p { display: none; }
   .index-panel { padding-bottom: 4vh; }
+
+  /* 开场：唱片缩到手机能看懂的比例，文字那层不再压色 */
+  .intro-disc { width: 118vmin; right: -16vmin; bottom: -12vmin; }
+  .intro-kicker { font-size: clamp(26px, 9vw, 40px); }
+  #intro .L-copy::before { display: none; }
 
   /* 手机端文字压在道具上，用同色渐变压一层保证可读 */
   .L-copy::before {
@@ -1074,10 +1657,18 @@ body {
   .scroll-pill i { animation: none; opacity: 1; }
   .ticker-run { animation: none; }
   .badge svg { animation: none; }
-  .vinyl, .deco { animation: none; }
+  .fx, .fx * { animation: none !important; }
+  .fx-part > img { transform: none; }
+  .fx-tv__flash { opacity: 0; }
+  .fx-glow { display: none; }
+  .record img, .deco { animation: none; }
   .photo img, .tag, .idx-grid a { animation: none; }
   .paste img, .paste--mag::after, .sheet img, .L-ghost { animation: none; }
   .js .L.is-enter .sheet,
   .js .L.is-enter .photo,
   .js .L.is-enter .paste { animation: none; }
+  .fx-bust__shine { display: none; }
+  .fx-disc i, .fx-spin img, .fx-bust__rot,
+  .fx-tv__shot, .fx-tv__scan, .fx-tv__flash { animation: none; }
+  .fx-tv__shot:first-child { opacity: 1; }
 }

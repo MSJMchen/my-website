@@ -32,14 +32,14 @@
     ring: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>'
   };
   const DECO = [
-    [0, 'star', 74, 22, 24], [0, 'ring', 48, 62, 32],
-    [1, 'plus', 78, 20, 22], [1, 'star', 52, 70, 18],
-    [2, 'ring', 78, 26, 28], [2, 'star', 50, 66, 16],
-    [3, 'star', 70, 30, 20], [3, 'ring', 50, 78, 26],
-    [4, 'plus', 78, 28, 18], [4, 'ring', 52, 72, 26],
-    [5, 'star', 76, 34, 18], [5, 'ring', 50, 22, 24],
-    [6, 'plus', 72, 38, 20],
-    [7, 'ring', 74, 24, 26], [7, 'star', 42, 74, 18]
+    [1, 'star', 74, 22, 24], [1, 'ring', 48, 62, 32],
+    [2, 'plus', 78, 20, 22], [2, 'star', 52, 70, 18],
+    [3, 'ring', 78, 26, 28], [3, 'star', 50, 66, 16],
+    [4, 'star', 70, 30, 20], [4, 'ring', 50, 78, 26],
+    [5, 'plus', 78, 28, 18], [5, 'ring', 52, 72, 26],
+    [6, 'star', 76, 34, 18], [6, 'ring', 50, 22, 24],
+    [7, 'plus', 72, 38, 20],
+    [8, 'ring', 74, 24, 26], [8, 'star', 42, 74, 18]
   ];
 
   DECO.forEach(([idx, shape, x, y, size], k) => {
@@ -61,6 +61,25 @@
   let ticking = false;
   let rafScroll = 0;
   let autoTimer = null;
+
+  /* ---------- 背景道具层对齐 ---------- */
+  // .fx 用图像坐标百分比定位，这里按 object-fit: cover 算出底图实际绘制尺寸
+  const ART_AR = 2253 / 1440;
+  const fitArt = () => {
+    document.querySelectorAll('.L-art').forEach((art) => {
+      const w = art.offsetWidth;
+      const h = art.offsetHeight;
+      if (!w || !h) return;
+      let iw = w;
+      let ih = w / ART_AR;
+      if (ih < h) {
+        ih = h;
+        iw = h * ART_AR;
+      }
+      art.style.setProperty('--iw', iw + 'px');
+      art.style.setProperty('--ih', ih + 'px');
+    });
+  };
 
   /* ---------- 入场 ---------- */
   const reveal = () => document.body.classList.remove('is-loading');
@@ -99,20 +118,58 @@
     if (i === current) return;
     const prev = scenes[current];
     const next = scenes[i];
+    // 开场 ⇄ 封面：同一支镜头正放或倒放，都不走常规转场
+    const back = current === 1 && i === 0;
+    const cam = (current === 0 && i === 1) || back;
+    if (cam) {
+      // 按真实布局量出「唱机唱片」的位置和大小，让开场唱片正好落上去 / 从上面长出来
+      const introEl = back ? next : prev;
+      const coverEl = back ? prev : next;
+      const disc = introEl.querySelector('.intro-disc');
+      const platter = coverEl.querySelector('.fx-platter');
+      const art = coverEl.querySelector('.L-art');
+      if (disc && platter && art) {
+        // 先把景深/进度归零，量到的才是唱片的原始起点
+        introEl.style.setProperty('--mx', '0');
+        introEl.style.setProperty('--my', '0');
+        introEl.style.setProperty('--p', '0');
+        const d = disc.getBoundingClientRect();
+        const dw = disc.offsetWidth || d.width;   // translate/scale 的百分比按未变换的自身尺寸算
+        const dh = disc.offsetHeight || d.height;
+        const p = platter.getBoundingClientRect();
+        const a = art.getBoundingClientRect();
+        const ox = a.left + a.width * .5;   // .L-art 的 transform-origin: 50% 58%
+        const oy = a.top + a.height * .58;
+        const px = p.left + p.width / 2 - ox;
+        const py = p.top + p.height / 2 - oy;
+        // 落点变量必须写在唱片自己身上：.intro-disc 已声明了同名默认值，写在父级会被它盖掉
+        disc.style.setProperty('--land-x', ((p.left + p.width / 2 - (d.left + d.width / 2)) / dw * 100).toFixed(2) + '%');
+        disc.style.setProperty('--land-y', ((p.top + p.height / 2 - (d.top + d.height / 2)) / dh * 100).toFixed(2) + '%');
+        disc.style.setProperty('--land-sx', (p.width / dw).toFixed(4));
+        disc.style.setProperty('--land-sy', (p.height / dh).toFixed(4));
+        // 拉远时把唱盘钉在原地（绕 50% 58% 缩放，所以要用位移抵消）
+        art.style.setProperty('--cam-x', (px * -.4286).toFixed(1) + 'px');
+        art.style.setProperty('--cam-y', (py * -.4286).toFixed(1) + 'px');
+      }
+    }
 
     prev.classList.remove('is-on');
     prev.classList.add('is-prev');
-    next.classList.remove('is-prev', 'is-enter');
+    next.classList.remove('is-prev', 'is-enter', 'is-cam', 'is-cam-in');
     next.dataset.wipe = String(i % 6); // 六种转场轮换
+    next.classList.toggle('is-cam', cam && !back);      // 封面入场：镜头拉远
+    next.classList.toggle('is-cam-in', back);           // 开场入场：镜头推近
+    prev.classList.toggle('is-cam', cam && back);       // 封面退场：镜头推近
     void next.offsetWidth; // 重启入场动画
     next.classList.add('is-on');
-    if (wipe) next.classList.add('is-enter');
+    if (wipe && !back) next.classList.add('is-enter');
 
     current = i;
     window.setTimeout(() => {
-      prev.classList.remove('is-prev');
-      next.classList.remove('is-enter');
-    }, 960);
+      prev.classList.remove('is-prev', 'is-cam');
+      // is-cam-in 留在开场身上：它一撤，is-on 会顺手重放一次 discIn，唱片会莫名再动一遍
+      next.classList.remove('is-enter', 'is-cam');
+    }, cam ? 2100 : 960);
 
     paintChrome(i);
   };
@@ -172,6 +229,7 @@
 
   scenes.forEach((s, k) => s.classList.toggle('is-on', k === startIndex));
   current = startIndex;
+  fitArt();
   paintChrome(startIndex);
   paintProgress();
 
@@ -186,6 +244,7 @@
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => {
+      fitArt();
       window.scrollTo(0, yFor(current));
       paintProgress();
     });
